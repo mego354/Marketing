@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>نظام إدارة ومتابعة إنتاج مصانع الملابس | دراسة المنتج ودليل النظام</title>
+  <meta name="description" content="نظام متكامل لإدارة صالات ومراحل الإنتاج بمصانع الملابس والجاهز، حساب أجور القطعة أوتوماتيكياً، وبوابة تليجرام مباشرة للعمال وتقارير PDF معتمدة.">
+  
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ============================================================
+       Factory Design System & Showcase Styles
+       ============================================================ */
+    :root {
+      --color-primary: #6e40c9;
+      --color-primary-dark: #4f2fa0;
+      --color-primary-light: #9b72ef;
+      --color-primary-soft: #f3f0ff;
+      --color-secondary: #d946a8;
+      --color-secondary-soft: #fdf2f8;
+      --color-accent: #c084fc;
+      
+      --color-success: #16a34a;
+      --color-success-bg: #dcfce7;
+      --color-warning: #d97706;
+      --color-warning-bg: #fef3c7;
+      --color-danger: #dc2626;
+      --color-danger-bg: #fee2e2;
+      --color-info: #0284c7;
+      --color-info-bg: #e0f2fe;
+      --color-telegram: #0088cc;
+      --color-telegram-dark: #006699;
+      --color-telegram-bg: #e1f5fe;
+
+      --color-bg: #f8f7ff;
+      --color-surface: #ffffff;
+      --color-surface-2: #f4f1fd;
+      --color-surface-3: #eae5f9;
+      --color-border: #e2d9f3;
+      --color-border-light: #eee9fa;
+      --color-text: #1e1033;
+      --color-text-muted: #6b5ea8;
+      --color-sidebar-bg: #1e1033;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 2px 4px rgba(110,64,201,0.05);
+      --shadow-md: 0 8px 20px rgba(110,64,201,0.08);
+      --shadow-lg: 0 16px 36px rgba(110,64,201,0.12);
+      --shadow-glow: 0 0 28px rgba(110,64,201,0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      direction: rtl;
+      width: 100%;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 800;
+      color: var(--color-text);
+      line-height: 1.25;
+    }
+
+    p {
+      color: var(--color-text-muted);
+      font-size: 1rem;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .badge-purple { background: var(--color-primary-soft); color: var(--color-primary); border: 1px solid var(--color-border); }
+    .badge-pink { background: var(--color-secondary-soft); color: var(--color-secondary); }
+    .badge-success { background: var(--color-success-bg); color: var(--color-success); }
+    .badge-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+    .badge-danger { background: var(--color-danger-bg); color: var(--color-danger); }
+    .badge-telegram { background: var(--color-telegram-bg); color: var(--color-telegram); }
+    .badge-dark { background: var(--color-sidebar-bg); color: #c4b5fd; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(110,64,201,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(110,64,201,0.4);
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-primary);
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover {
+      background: var(--color-primary-soft);
+      border-color: var(--color-primary-light);
+      transform: translateY(-2px);
+    }
+    .btn-telegram {
+      background: var(--color-telegram);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0,136,204,0.25);
+    }
+    .btn-telegram:hover {
+      background: var(--color-telegram-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,136,204,0.35);
+      color: #ffffff;
+    }
+    .btn-sm {
+      padding: 0.4rem 0.85rem;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+    }
+    .btn-lg {
+      padding: 0.9rem 2rem;
+      font-size: 1.05rem;
+      border-radius: var(--radius-lg);
+    }
+
+    /* Header & Navigation */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border-light);
+      transition: all 0.3s ease;
+    }
+    .header.scrolled {
+      box-shadow: var(--shadow-md);
+      background: rgba(255, 255, 255, 0.98);
+    }
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 4px 10px rgba(110,64,201,0.3);
+      color: white;
+    }
+    .brand-text {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--color-text);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--color-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover {
+      color: var(--color-primary);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 4.5rem 0 3.5rem;
+      background: radial-gradient(circle at 80% 20%, rgba(217, 70, 168, 0.08) 0%, transparent 40%),
+                  radial-gradient(circle at 15% 70%, rgba(110, 64, 201, 0.09) 0%, transparent 45%);
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .hero-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--color-primary-soft);
+      border: 1px solid var(--color-border);
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 1.25rem;
+    }
+    .hero-title {
+      font-size: 2.75rem;
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--color-text);
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.5px;
+    }
+    .hero-title span.highlight {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    .hero-subtitle {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: var(--color-text-muted);
+      margin-bottom: 2rem;
+      font-weight: 500;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.25rem;
+    }
+    .hero-features-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      border-top: 1px solid var(--color-border-light);
+      padding-top: 1.5rem;
+    }
+    .hero-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .hero-feature-item .icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* Mockup Showcase Window */
+    .mockup-window {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      overflow: hidden;
+      position: relative;
+    }
+    .mockup-header {
+      background: #251640;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #c4b5fd;
+      font-size: 0.82rem;
+    }
+    .mockup-dots {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .mockup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+    .mockup-body {
+      padding: 1.25rem;
+      background: var(--color-bg);
+    }
+
+    /* Problem Solution Section */
+    .section {
+      padding: 5rem 0;
+      position: relative;
+    }
+    .section-alt {
+      background: linear-gradient(180deg, var(--color-surface-2) 0%, var(--color-bg) 100%);
+    }
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 3.5rem;
+    }
+    .section-tag {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: 2.15rem;
+      font-weight: 900;
+      margin-bottom: 0.85rem;
+      color: var(--color-text);
+    }
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--color-text-muted);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+    }
+    .compare-card {
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      border: 1.5px solid;
+      position: relative;
+    }
+    .compare-card.bad {
+      background: #fff8f8;
+      border-color: #fecaca;
+    }
+    .compare-card.good {
+      background: #fbf9ff;
+      border-color: #d8b4fe;
+      box-shadow: var(--shadow-md);
+    }
+    .compare-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .compare-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+    .compare-card.bad .compare-icon { background: var(--color-danger-bg); color: var(--color-danger); }
+    .compare-card.good .compare-icon { background: var(--color-primary-soft); color: var(--color-primary); }
+    .compare-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .compare-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .compare-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .compare-card.bad .item-icon { color: var(--color-danger); font-weight: 900; font-size: 1.1rem; }
+    .compare-card.good .item-icon { color: var(--color-success); font-weight: 900; font-size: 1.1rem; }
+
+    /* Feature Cards Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--color-primary-light);
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+    .feature-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.25rem;
+    }
+    .feature-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.65rem;
+      color: var(--color-text);
+    }
+    .feature-desc {
+      font-size: 0.92rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+    .feature-highlight {
+      background: var(--color-surface-2);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ============================================================
+       Interactive Showcase Tabs (100% Mobile & Desktop Responsive)
+       ============================================================ */
+    .tabs-wrapper {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto 2.5rem;
+    }
+    .tabs-nav {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--color-surface-2);
+      padding: 0.4rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 0.65rem 1.15rem;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .tab-btn.active {
+      background: var(--color-surface);
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--color-border-light);
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Live Interactive Simulator Cards */
+    .sim-card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .sim-header {
+      background: #1e1033;
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      min-height: 480px;
+    }
+    .sim-controls {
+      padding: 1.75rem;
+      border-left: 1px solid var(--color-border);
+      background: #faf8ff;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .sim-preview {
+      padding: 1.75rem;
+      background: var(--color-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Form Elements inside Simulator */
+    .sim-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sim-select, .sim-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .sim-select:focus, .sim-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(110,64,201,0.12);
+    }
+
+    /* Table Responsive Wrapper */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: white;
+    }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      width: 100%;
+      height: 9px;
+      background: var(--color-surface-3);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin: 0.4rem 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      border-radius: var(--radius-full);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       Telegram Smartphone Simulator (100% Mobile Ready)
+       ============================================================ */
+    .telegram-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .phone-mockup {
+      width: 100%;
+      max-width: 330px;
+      margin: 0 auto;
+      background: #17212b;
+      border: 8px solid #2b5278;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg), 0 20px 40px rgba(0,0,0,0.25);
+      color: white;
+      font-size: 0.85rem;
+    }
+    .phone-notch {
+      height: 18px;
+      background: #2b5278;
+      width: 110px;
+      margin: 0 auto;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+    .phone-header {
+      background: #17212b;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid #242f3d;
+    }
+    .phone-body {
+      padding: 1rem;
+      min-height: 430px;
+      background: #0e1621;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .tg-msg {
+      background: #182533;
+      padding: 0.8rem 0.95rem;
+      border-radius: 14px 14px 2px 14px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .tg-grid-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .tg-menu-btn {
+      background: #242f3d;
+      border: 1.5px solid #2f3b4c;
+      color: #64b5f6;
+      padding: 0.65rem 0.4rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .tg-menu-btn:hover, .tg-menu-btn.active {
+      background: #2b5278;
+      border-color: #5288c1;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0,136,204,0.3);
+    }
+    .tg-magic-btn {
+      background: linear-gradient(135deg, #0088cc, #006699);
+      color: white;
+      margin-top: auto;
+      padding: 0.75rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,136,204,0.3);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .tg-magic-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,136,204,0.45);
+    }
+
+    /* Workflow Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.25rem;
+      position: relative;
+    }
+    .timeline-step {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.15rem;
+      text-align: center;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+    .timeline-step:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-primary);
+    }
+    .step-number {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      margin: 0 auto 1rem;
+      box-shadow: 0 4px 10px rgba(110,64,201,0.3);
+    }
+    .step-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      color: var(--color-text);
+    }
+    .step-desc {
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+
+    /* ROI / Calculator Section */
+    .calc-box {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .calc-slider-group {
+      margin-bottom: 1.5rem;
+    }
+    .calc-slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .calc-slider {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--color-primary);
+      cursor: pointer;
+    }
+    .calc-result-card {
+      background: linear-gradient(135deg, #251640, #170d2b);
+      color: white;
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(30,16,51,0.25);
+    }
+    .calc-result-num {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #38ef7d;
+      line-height: 1;
+      margin: 0.5rem 0;
+    }
+
+    /* Target Roles Section */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+    .role-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .role-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-primary);
+    }
+    .role-avatar {
+      font-size: 2.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .role-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: var(--color-text);
+    }
+    .role-benefit {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .faq-item {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .faq-question {
+      padding: 1.15rem 1.35rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--color-text);
+      user-select: none;
+    }
+    .faq-question:hover {
+      color: var(--color-primary);
+    }
+    .faq-icon {
+      font-size: 1.2rem;
+      transition: transform 0.3s ease;
+      color: var(--color-primary);
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(180deg);
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 1.35rem;
+      background: var(--color-surface-2);
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding: 1rem 1.35rem 1.25rem;
+      border-top: 1px solid var(--color-border-light);
+    }
+
+    /* CTA Box */
+    .cta-banner {
+      background: linear-gradient(135deg, #1e1033 0%, #391c6e 100%);
+      color: white;
+      border-radius: var(--radius-xl);
+      padding: 3.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(217, 70, 168, 0.25) 0%, transparent 70%);
+      top: -100px;
+      right: -100px;
+      border-radius: 50%;
+    }
+    .cta-title {
+      color: white;
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+    }
+    .cta-desc {
+      color: #c4b5fd;
+      font-size: 1.1rem;
+      max-width: 680px;
+      margin: 0 auto 2rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: #130a21;
+      color: #9d8ec2;
+      padding: 3rem 0 1.5rem;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .footer-brand {
+      color: white;
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    /* ============================================================
+       Responsive Breakpoints (Desktop, Tablet, Mobile)
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline { grid-template-columns: repeat(3, 1fr); }
+      .roles-grid { grid-template-columns: repeat(2, 1fr); }
+      .sim-grid { grid-template-columns: 1fr; }
+      .sim-controls { border-left: none; border-bottom: 1px solid var(--color-border); }
+      .telegram-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .calc-box { grid-template-columns: 1fr; gap: 1.75rem; padding: 1.75rem; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero { padding: 3rem 0 2.5rem; }
+      .hero-title { font-size: 1.95rem; }
+      .hero-subtitle { font-size: 0.98rem; }
+      .hero-actions { flex-direction: column; width: 100%; }
+      .hero-actions .btn { width: 100%; }
+      .hero-features-list { grid-template-columns: 1fr; }
+      .section { padding: 3.5rem 0; }
+      .section-header { margin-bottom: 2.25rem; }
+      .section-title { font-size: 1.65rem; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .compare-card { padding: 1.35rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: 1fr; }
+      .roles-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+      .cta-banner { padding: 2.5rem 1.25rem; }
+      .cta-title { font-size: 1.65rem; }
+
+      /* Tab Nav Mobile Styling */
+      .tabs-nav {
+        justify-content: flex-start;
+        padding: 0.35rem;
+        gap: 0.35rem;
+      }
+      .tab-btn {
+        padding: 0.55rem 0.85rem;
+        font-size: 0.82rem;
+      }
+
+      /* Simulator Mobile Tuning */
+      .sim-controls, .sim-preview {
+        padding: 1.25rem;
+      }
+      .sim-header {
+        padding: 0.85rem 1.15rem;
+      }
+
+      /* Telegram Mobile Phone Tuning */
+      .telegram-grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+      .phone-mockup {
+        max-width: 320px;
+        border-width: 6px;
+        border-radius: 28px;
+      }
+      .phone-body {
+        padding: 0.85rem;
+        min-height: 400px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title { font-size: 1.7rem; }
+      .brand-text { font-size: 1rem; }
+      .brand-sub { display: none; }
+      .calc-result-num { font-size: 2.2rem; }
+      .sim-preview div[style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       Top Navigation
+       ============================================================ -->
+  <header class="header" id="mainHeader">
+    <div class="container header-content">
+      <a href="#top" class="brand-logo">
+        <div class="brand-icon">🏭</div>
+        <div>
+          <div class="brand-text">نظام إدارة الإنتاج</div>
+          <div class="brand-sub">مصنع الوردة الحمراء للملابس</div>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#problems">المشكلة والحل</a></li>
+        <li><a href="#features">المميزات الأساسية</a></li>
+        <li><a href="#live-demo">التجربة التفاعلية</a></li>
+        <li><a href="#workflow">دورة العمل</a></li>
+        <li><a href="#calculator">حاسبة التوفير</a></li>
+        <li><a href="#faq">الأسئلة الشائعة</a></li>
+      </ul>
+
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <a href="#live-demo" class="btn btn-primary btn-sm">
+          <span>⚡ جرب السيستم لايف</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       Hero Section
+       ============================================================ -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge-wrap">
+          <span class="badge badge-purple">🎯 نظام رقم 1 لمصانع الملابس الجاهزة</span>
+          <span style="font-size:0.8rem;color:var(--color-primary);font-weight:700;">دقة وحسابات بالقرش</span>
+        </div>
+
+        <h1 class="hero-title">
+          وداعاً للدفاتر ولخبطة آخر الشهر.. <br>
+          <span class="highlight">كل تفصيلة في مصنعك</span> بشاشة واحدة بين إيديك!
+        </h1>
+
+        <p class="hero-subtitle">
+          السيستم الأول المصمم خصيصاً لطبيعة مصانع الملابس واللانجيري والتشغيل. احسب أجور القطعة لكل مرحلة أوتوماتيكياً، وتابع إنتاجية العمال وخطوط التشغيل بالباركود وQR، وخلي العمال يتابعوا حساباتهم أول بأول من تليجرام.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#live-demo" class="btn btn-primary btn-lg">
+            <span>🚀 جرب تسجيل الإنتاج التفاعلي</span>
+          </a>
+          <a href="#live-demo" onclick="switchTab('tab-telegram')" class="btn btn-telegram btn-lg">
+            <span>📱 شوف شاشة العامل على تليجرام</span>
+          </a>
+        </div>
+
+        <div class="hero-features-list">
+          <div class="hero-feature-item">
+            <span class="icon">✓</span>
+            <span>حساب أجور القطعة فورياً بدون أخطاء</span>
+          </div>
+          <div class="hero-feature-item">
+            <span class="icon">✓</span>
+            <span>باركود وQR لكل مرحلة ومقاس</span>
+          </div>
+          <div class="hero-feature-item">
+            <span class="icon">✓</span>
+            <span>بوابة تليجرام مباشرة للعامل بدون باسورد</span>
+          </div>
+          <div class="hero-feature-item">
+            <span class="icon">✓</span>
+            <span>تقارير PDF وكشوف حساب عربية معتمدة</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Mockup Preview -->
+      <div class="mockup-window">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <span class="mockup-dot dot-red"></span>
+            <span class="mockup-dot dot-yellow"></span>
+            <span class="mockup-dot dot-green"></span>
+          </div>
+          <div style="font-weight:700;">لوحة متابعة الإنتاج الحية — مصنع الوردة الحمراء</div>
+          <div style="font-size:0.75rem;">🟢 متصل ومباشر</div>
+        </div>
+
+        <div class="mockup-body">
+          <!-- Mini Live Stats -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1rem;">
+            <div style="background:white;padding:0.75rem;border-radius:var(--radius-md);border:1px solid var(--color-border);text-align:center;">
+              <div style="font-size:0.7rem;color:var(--color-text-muted);font-weight:700;">القطع المنتجة اليوم</div>
+              <div style="font-size:1.35rem;font-weight:900;color:var(--color-primary);" id="heroProdCounter">1,840</div>
+              <div style="font-size:0.65rem;color:var(--color-success);font-weight:700;">+14% عن الأمس</div>
+            </div>
+            <div style="background:white;padding:0.75rem;border-radius:var(--radius-md);border:1px solid var(--color-border);text-align:center;">
+              <div style="font-size:0.7rem;color:var(--color-text-muted);font-weight:700;">المستحقات اليومية</div>
+              <div style="font-size:1.35rem;font-weight:900;color:var(--color-warning);">4,230 ج.م</div>
+              <div style="font-size:0.65rem;color:var(--color-text-muted);font-weight:700;">محسوبة لحظياً</div>
+            </div>
+            <div style="background:white;padding:0.75rem;border-radius:var(--radius-md);border:1px solid var(--color-border);text-align:center;">
+              <div style="font-size:0.7rem;color:var(--color-text-muted);font-weight:700;">الموديلات النشطة</div>
+              <div style="font-size:1.35rem;font-weight:900;color:#db2777;">8 موديلات</div>
+              <div style="font-size:0.65rem;color:var(--color-primary);font-weight:700;">34 مرحلة جارية</div>
+            </div>
+          </div>
+
+          <!-- Active Model Sample -->
+          <div style="background:white;padding:1rem;border-radius:var(--radius-md);border:1.5px solid var(--color-border);margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem;">
+              <div>
+                <strong style="color:var(--color-primary);font-size:0.95rem;">موديل كب فاخر (Mk109)</strong>
+                <span style="font-size:0.75rem;color:var(--color-text-muted);margin-right:0.3rem;">- دار الأزياء الحديثة</span>
+              </div>
+              <span class="badge badge-purple">المخطط: 4,800 قطعة</span>
+            </div>
+
+            <div style="margin-bottom:0.6rem;">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
+                <span>مرحلة تركيب الكب (إبرتين)</span>
+                <span style="color:var(--color-primary);">3,600 من 4,800 (75%)</span>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" style="width:75%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
+                <span>مرحلة تجميع الجناب والتشطيب</span>
+                <span style="color:var(--color-secondary);">2,160 من 4,800 (45%)</span>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" style="width:45%;background:linear-gradient(90deg, #d946a8, #c084fc);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Worker Mini Leaderboard -->
+          <div style="background:white;padding:0.75rem 1rem;border-radius:var(--radius-md);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <div style="width:30px;height:30px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">👑</div>
+              <div>
+                <div style="font-size:0.85rem;font-weight:800;">إبراهيم محمد (ماكينة إبرتين)</div>
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">الأعلى إنتاجاً اليوم: 320 قطعة</div>
+              </div>
+            </div>
+            <span class="badge badge-success">+480.00 ج.م</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Problem vs Solution
+       ============================================================ -->
+  <section class="section section-alt" id="problems">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-purple section-tag">ليه التغيير ضروري؟</span>
+        <h2 class="section-title">صداع إدارة مصانع الملابس بالطريقة القديمة</h2>
+        <p class="section-desc">شوف الفرق بين إنك تدير المصنع بورق ودفاتر معقدة، وبين إن كل حاجة تكون محسوبة ومربوطة بسيستم ذكي.</p>
+      </div>
+
+      <div class="compare-grid">
+        <!-- Bad Old Way -->
+        <div class="compare-card bad">
+          <div class="compare-header">
+            <div class="compare-icon">❌</div>
+            <div>
+              <div class="compare-title" style="color:var(--color-danger);">الشغل اليدوي والدفاتر القديمة</div>
+              <p style="font-size:0.82rem;">ضياع وقت وفلوس وخناقات مستمرة</p>
+            </div>
+          </div>
+          <ul class="compare-list">
+            <li>
+              <span class="item-icon">✕</span>
+              <div><b>ساعات بتضيع آخر كل أسبوع:</b> في تجميع أرقام الدفاتر وحساب مستحقات كل عامل على الآلة الحاسبة.</div>
+            </li>
+            <li>
+              <span class="item-icon">✕</span>
+              <div><b>تسجيل كميات زيادة أو وهمية:</b> مفيش طريقة تمنع العامل إنه يسجل قطع أكتر من اللي انقصت أو اللي جهزت قبله.</div>
+            </li>
+            <li>
+              <span class="item-icon">✕</span>
+              <div><b>لخبطة أسعار المراحل:</b> كل موديل له تسعيرة مختلفة لكل مرحلة، ومع الوقت والسرعة الحسابات بتدخل في بعضها.</div>
+            </li>
+            <li>
+              <span class="item-icon">✕</span>
+              <div><b>العمال مش عارفين حساباتهم:</b> العامل يفضل قلقان وشاكك في مستحقاته لحد ميعاد القبض.</div>
+            </li>
+            <li>
+              <span class="item-icon">✕</span>
+              <div><b>مش عارف الموديل متعطل فين:</b> لازم تنزل تلف صالة الإنتاج كاملة عشان تسأل "الموديل وصل لانهي مرحلة؟".</div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Good System Way -->
+        <div class="compare-card good">
+          <div class="compare-header">
+            <div class="compare-icon">✨</div>
+            <div>
+              <div class="compare-title" style="color:var(--color-primary);">مع نظام الوردة الحمراء الذكي</div>
+              <p style="font-size:0.82rem;">راحة بال، شفافية كاملة، وسيطرة على كل قرش</p>
+            </div>
+          </div>
+          <ul class="compare-list">
+            <li>
+              <span class="item-icon">✓</span>
+              <div><b>تسجيل لحظي في ثانيتين:</b> المشرف أو العامل يمسح كود QR ويسجل الكمية والحساب يطلع في ثانية.</div>
+            </li>
+            <li>
+              <span class="item-icon">✓</span>
+              <div><b>حماية كاملة من الإنتاج الزائد:</b> السيستم يمنع تسجيل أي كمية أكبر من المخطط أو أكبر من المرحلة السابقة.</div>
+            </li>
+            <li>
+              <span class="item-icon">✓</span>
+              <div><b>تثبيت السعر التاريخي (Price Snapshot):</b> سعر القطعة بيتحفظ مع كل سجل، ومفيش أي تعديل قديم يلخبط حساباتك.</div>
+            </li>
+            <li>
+              <span class="item-icon">✓</span>
+              <div><b>بوابة تليجرام خاصة بكل عامل:</b> العامل يشوف إنتاجه ومستحقاته من تليفونه في أي وقت بدون ما يسأل حد.</div>
+            </li>
+            <li>
+              <span class="item-icon">✓</span>
+              <div><b>لوحة تحكم حية وتقارير فورية:</b> تعرف فوراً نسبة إنجاز كل أمر شغل، والمرحلة اللي مأخرة الخط (Bottleneck).</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Main Features & Modules
+       ============================================================ -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-pink section-tag">إمكانيات حقيقية</span>
+        <h2 class="section-title">أهم مميزات النظام اللي هتريح دماغك</h2>
+        <p class="section-desc">كل ميزة اتصممت بعد دراسة عميقة لصالة إنتاج الملابس ومشاكل خطوط التجميع والقص والتشطيب.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-icon-box">🪄</div>
+            <h3 class="feature-title">معالج الموديلات الذكي (6 خطوات)</h3>
+            <p class="feature-desc">
+              أنشئ الموديل الجديد بسهولة: حدد العميل، اختر الألوان والمقاسات، وزع الكميات المخططة في جدول ذكي، وسعر كل مرحلة (أوفر، سنجر، إبرتين، تجميع، تشطيب) بدقة مستقلة.
+            </p>
+          </div>
+          <div class="feature-highlight">
+            <span>🏷️</span>
+            <span>توليد أكواد SKU وباركود QR لكل صنف فوراً</span>
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-icon-box">⚡</div>
+            <h3 class="feature-title">تسجيل الإنتاج الذكي والمحكم</h3>
+            <p class="feature-desc">
+              تسجيل سريع يربط العامل بالصنف والمرحلة. السيستم يفلتر تلقائياً المراحل المصرحة للعامل فقط ويحسب المستحق المالي لحظياً، مع تنبيهات ذكية تمنع التجاوز.
+            </p>
+          </div>
+          <div class="feature-highlight">
+            <span>🔒</span>
+            <span>سجل غير قابل للتلاعب (إلغاء بأسباب معتمدة فقط)</span>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-icon-box">📱</div>
+            <h3 class="feature-title">بوابة تليجرام المباشرة للعمال</h3>
+            <p class="feature-desc">
+              العامل يقدر يدخل برقم تليفونه على بوت تليجرام، ويشوف إنتاجه: "اليوم" أو "هذا الشهر" أو "الشهر الماضي"، ويحمل كشف حسابه الشخصي PDF بدون ما يشغل الإدارة.
+            </p>
+          </div>
+          <div class="feature-highlight">
+            <span>🔗</span>
+            <span>دخول آمن برابط مباشر (Magic Link) بدون باسورد</span>
+          </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-icon-box">📊</div>
+            <h3 class="feature-title">لوحة متابعة حية ومؤشرات فورية</h3>
+            <p class="feature-desc">
+              شاشة متكاملة للمصنع تعرض إجمالي القطع المنتجة وقيمتها، بارات تقدم لكل مرحلة في كل موديل، وقائمة شرف يومية بالعمال الأكثر إنتاجية لتحفيز الصالة.
+            </p>
+          </div>
+          <div class="feature-highlight">
+            <span>🏆</span>
+            <span>لوحة المتصدرين اليومية لعمال الصالة</span>
+          </div>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-icon-box">📄</div>
+            <h3 class="feature-title">تقارير PDF عربية معتمدة ومطبوعة</h3>
+            <p class="feature-desc">
+              تصدير تقارير احترافية بتنسيق عربي مضبوط (RTL) مع أرقام صفحات ديناميكية، وكروت QR للتحقق، تشمل: تقرير الموديلات، ماليات العمال، طلبيات العملاء، وتحليل المراحل.
+            </p>
+          </div>
+          <div class="feature-highlight">
+            <span>🖨️</span>
+            <span>جاهزة للطباعة والتوقيع والتسليم الفوري</span>
+          </div>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="feature-card">
+          <div>
+            <div class="feature-icon-box">🎯</div>
+            <h3 class="feature-title">كشف اختناقات خطوط الإنتاج</h3>
+            <p class="feature-desc">
+              تقرير مخصص يوضح لك أداء كل مرحلة ومكان توقف الشغل (مثلاً: مرحلة الأوفر مخلصة 4000 قطعة بينما التجميع واقف عند 1200)، عشان تنقل العمال وتسلك الخط فوراً.
+            </p>
+          </div>
+          <div class="feature-highlight">
+            <span>⚙️</span>
+            <span>تحسين استغلال الماكينات والعمال بنسبة 100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Interactive Live Demonstration (100% Mobile & Desktop Ready)
+       ============================================================ -->
+  <section class="section section-alt" id="live-demo">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-purple section-tag">جرب بنفسك الآن</span>
+        <h2 class="section-title">التجربة التفاعلية الحية للسيستم</h2>
+        <p class="section-desc">اختبر كيف يعمل النظام بنفس المنطق والتصميم الحقيقي للتطبيق بدون أي تعقيد.</p>
+      </div>
+
+      <!-- Tabs Navigation (Touch-optimized for Mobile) -->
+      <div class="tabs-wrapper">
+        <div class="tabs-nav" id="showcaseTabsNav">
+          <button type="button" class="tab-btn active" onclick="switchTab('tab-entry', this)">
+            <span>📝 تسجيل الإنتاج السريع</span>
+          </button>
+          <button type="button" class="tab-btn" onclick="switchTab('tab-telegram', this)">
+            <span>📱 شاشة العامل بتليجرام</span>
+          </button>
+          <button type="button" class="tab-btn" onclick="switchTab('tab-model', this)">
+            <span>📦 مستكشف الموديل والمراحل</span>
+          </button>
+          <button type="button" class="tab-btn" onclick="switchTab('tab-reports', this)">
+            <span>📊 التقارير وPDF المعتمد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Production Entry Simulator -->
+      <div class="tab-pane active" id="tab-entry">
+        <div class="sim-card">
+          <div class="sim-header">
+            <div>
+              <span style="font-weight:800;font-size:1.05rem;">⚡ محاكي تسجيل الإنتاج اليومي</span>
+              <div style="font-size:0.78rem;color:#c4b5fd;margin-top:2px;">(جرب تغيير العامل والكمية وشوف الحسابات اللحظية)</div>
+            </div>
+            <span class="badge badge-purple">حساب أوتوماتيكي ومحكم</span>
+          </div>
+
+          <div class="sim-grid">
+            <!-- Form Controls -->
+            <div class="sim-controls">
+              <div>
+                <label class="sim-label">
+                  <span>1. اختر العامل</span>
+                  <span style="color:var(--color-primary);font-size:0.75rem;">(مربوط بمهاراته)</span>
+                </label>
+                <select class="sim-select" id="simWorker" onchange="updateSimCalculation()">
+                  <option value="ibrahim" data-skills="ابرتين تركيب كب, تجميع جناب">إبراهيم محمد (ماكينة إبرتين / تجميع)</option>
+                  <option value="osama" data-skills="تركيب كبشه, استك سفلي">أسامة أحمد (تركيب كبشة / استك)</option>
+                  <option value="reham" data-skills="أوفر تحضير, سنجر">ريهام السيد (أوفر تحضير)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="sim-label">
+                  <span>2. اختر الموديل والصنف (أو مسح QR)</span>
+                </label>
+                <select class="sim-select" id="simVariant" onchange="updateSimCalculation()">
+                  <option value="mk109_black_38" data-model="كب Mk109" data-color="أسود" data-size="38" data-planned="1200">موديل كب Mk109 | أسود | مقاس 38 (مخطط: 1,200)</option>
+                  <option value="mk109_white_36" data-model="كب Mk109" data-color="أبيض" data-size="36" data-planned="800">موديل كب Mk109 | أبيض | مقاس 36 (مخطط: 800)</option>
+                  <option value="push54_red_34" data-model="بوش 54245" data-color="أحمر" data-size="34" data-planned="600">موديل بوش 54245 | أحمر | مقاس 34 (مخطط: 600)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="sim-label">
+                  <span>3. مرحلة الإنتاج المسندة</span>
+                  <span style="color:var(--color-success);font-size:0.75rem;">✓ مفلترة حسب العامل</span>
+                </label>
+                <select class="sim-select" id="simStage" onchange="updateSimCalculation()">
+                  <option value="cup_stitch" data-price="1.75">ابرتين تركيب كب (1.75 ج.م / قطعة)</option>
+                  <option value="side_join" data-price="1.25">تجميع جناب (1.25 ج.م / قطعة)</option>
+                  <option value="overlock" data-price="0.85">أوفر تحضير (0.85 ج.م / قطعة)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="sim-label">
+                  <span>4. الكمية المنجزة (قطعة)</span>
+                  <span id="simQtyMax" style="color:var(--color-text-muted);font-size:0.75rem;">المتبقي المسموح: 1,200</span>
+                </label>
+                <input type="number" class="sim-input" id="simQty" value="150" min="1" max="1500" inputmode="numeric" oninput="updateSimCalculation()">
+                <div id="simWarning" style="display:none;color:var(--color-danger);font-size:0.78rem;font-weight:700;margin-top:0.3rem;"></div>
+              </div>
+
+              <button type="button" class="btn btn-primary" onclick="simulateSaveEntry()" style="width:100%;">
+                <span>✅ تأكيد وحفظ السجل</span>
+              </button>
+            </div>
+
+            <!-- Preview & Calculations -->
+            <div class="sim-preview">
+              <div>
+                <div style="font-size:0.85rem;font-weight:800;color:var(--color-text-muted);margin-bottom:1rem;">
+                  📊 الحساب اللحظي والمستحق للعامل
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem;">
+                  <div style="background:var(--color-surface-2);border:1.5px solid var(--color-border);border-radius:var(--radius-md);padding:0.85rem;">
+                    <div style="font-size:0.75rem;color:var(--color-text-muted);font-weight:700;">سعر القطعة للمرحلة</div>
+                    <div style="font-size:1.3rem;font-weight:900;color:var(--color-primary);" id="simUnitPriceDisplay">1.75 ج.م</div>
+                    <div style="font-size:0.68rem;color:var(--color-text-muted);">مثبت وموثق في السجل</div>
+                  </div>
+
+                  <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:var(--radius-md);padding:0.85rem;">
+                    <div style="font-size:0.75rem;color:#166534;font-weight:700;">إجمالي مستحق العامل</div>
+                    <div style="font-size:1.3rem;font-weight:900;color:var(--color-success);" id="simTotalAmountDisplay">262.50 ج.م</div>
+                    <div style="font-size:0.68rem;color:#166534;">يضاف فوراً لملفه</div>
+                  </div>
+                </div>
+
+                <!-- Simulation Feed Table -->
+                <div style="font-size:0.85rem;font-weight:800;margin-bottom:0.4rem;">📋 آخر العمليات المحفوظة في هذا العرض:</div>
+                <div class="table-responsive">
+                  <table style="width:100%;border-collapse:collapse;font-size:0.8rem;text-align:right;min-width:320px;">
+                    <thead>
+                      <tr style="background:var(--color-surface-2);border-bottom:1px solid var(--color-border);">
+                        <th style="padding:0.5rem 0.6rem;">العامل</th>
+                        <th style="padding:0.5rem 0.6rem;">المرحلة</th>
+                        <th style="padding:0.5rem 0.6rem;">الكمية</th>
+                        <th style="padding:0.5rem 0.6rem;">المستحق</th>
+                      </tr>
+                    </thead>
+                    <tbody id="simEntriesBody">
+                      <tr style="border-bottom:1px solid var(--color-border-light);">
+                        <td style="padding:0.5rem 0.6rem;font-weight:700;">إبراهيم محمد</td>
+                        <td style="padding:0.5rem 0.6rem;"><span class="badge badge-purple" style="font-size:0.72rem;">ابرتين تركيب كب</span></td>
+                        <td style="padding:0.5rem 0.6rem;font-weight:800;color:var(--color-primary);">150</td>
+                        <td style="padding:0.5rem 0.6rem;font-weight:800;color:var(--color-success);">262.50 ج.م</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="simFeedbackMsg" style="margin-top:0.75rem;padding:0.6rem;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:700;display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Telegram Portal Simulator (100% Mobile Optimized) -->
+      <div class="tab-pane" id="tab-telegram">
+        <div class="telegram-grid">
+          <!-- Smartphone Screen Simulator -->
+          <div class="phone-mockup">
+            <div class="phone-notch"></div>
+            <div class="phone-header">
+              <div style="width:34px;height:34px;background:#0088cc;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">🤖</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">بوت مصنع الوردة الحمراء</div>
+                <div style="font-size:0.68rem;color:#64b5f6;">bot • خدمة العمال التلقائية</div>
+              </div>
+              <div style="font-size:1rem;color:#64b5f6;">⋮</div>
+            </div>
+
+            <div class="phone-body">
+              <div class="tg-msg">
+                👋 أهلاً بك يا <b>إبراهيم محمد</b>!<br>
+                أنت مسجل لدينا كعامل نشط. اختر ما تريد الاستعلام عنه:
+              </div>
+
+              <!-- Interactive Buttons (Touch & Mobile Friendly) -->
+              <div class="tg-grid-btns">
+                <button type="button" class="tg-menu-btn active" onclick="tgShowData(this, 'today')">📅 إنتاجي اليوم</button>
+                <button type="button" class="tg-menu-btn" onclick="tgShowData(this, 'this_month')">📊 إنتاج الشهر</button>
+                <button type="button" class="tg-menu-btn" onclick="tgShowData(this, 'last_month')">⏪ الشهر السابق</button>
+                <button type="button" class="tg-menu-btn" onclick="tgShowData(this, 'pdf')">📄 كشف PDF</button>
+              </div>
+
+              <!-- Dynamic Content Bubble -->
+              <div class="tg-msg" id="tgDynamicResponse" style="background:#1c2d3d;border:1px solid #2d4861;animation:fadeIn 0.25s ease;">
+                <b>📅 تقرير إنتاجك اليوم (27 أغسطس):</b><br>
+                • إجمالي القطع: <b>320 قطعة</b><br>
+                • إجمالي مستحقاتك: <b style="color:#4ade80;">480.00 ج.م</b><br>
+                • عدد العمليات: 3 عمليات مسجلة<br>
+                <div style="margin-top:0.4rem;font-size:0.72rem;color:#94a3b8;">✓ تم التحديث تلقائياً</div>
+              </div>
+
+              <button type="button" class="tg-magic-btn" onclick="tgDirectDashboard()">
+                <span>🌐 فتح لوحة التحكم بالمتصفح (Magic Link)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Explanation Content -->
+          <div>
+            <span class="badge badge-telegram" style="margin-bottom:0.75rem;">🤖 تكامل تليجرام بدون تطبيقات معقدة</span>
+            <h3 style="font-size:1.75rem;margin-bottom:0.85rem;color:var(--color-text);">ليه العمال بيحبوا ميزة تليجرام؟</h3>
+            <p style="margin-bottom:1.25rem;font-size:0.95rem;line-height:1.7;">
+              معظم العمال مش بيعرفوا يحفظوا باسوردات أو ينزلوا برامج معقدة. عشان كده وفرنا تكامل مباشر مع تليجرام برقم الموبايل:
+            </p>
+
+            <div style="display:flex;flex-direction:column;gap:0.85rem;">
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;background:var(--color-surface);padding:0.85rem 1rem;border-radius:var(--radius-md);border:1px solid var(--color-border);">
+                <div style="width:30px;height:30px;background:var(--color-telegram-bg);color:var(--color-telegram);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0;">1</div>
+                <div>
+                  <strong style="color:var(--color-text);font-size:0.92rem;">دخول بلمسة واحدة برقم الهاتف:</strong>
+                  <p style="font-size:0.82rem;margin-top:0.15rem;">بمجرد ما العامل يفتح البوت ويشارك رقمه المسجل، بيتعرف عليه السيستم فوراً.</p>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;background:var(--color-surface);padding:0.85rem 1rem;border-radius:var(--radius-md);border:1px solid var(--color-border);">
+                <div style="width:30px;height:30px;background:var(--color-telegram-bg);color:var(--color-telegram);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0;">2</div>
+                <div>
+                  <strong style="color:var(--color-text);font-size:0.92rem;">شفافية تقضي على الشكوك والخلافات:</strong>
+                  <p style="font-size:0.82rem;margin-top:0.15rem;">العامل بيشوف كل قطعة سجلها وسعرها وإجمالي أرباحه، وده بيزود ولائه وحماسه للإنتاج.</p>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;background:var(--color-surface);padding:0.85rem 1rem;border-radius:var(--radius-md);border:1px solid var(--color-border);">
+                <div style="width:30px;height:30px;background:var(--color-telegram-bg);color:var(--color-telegram);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0;">3</div>
+                <div>
+                  <strong style="color:var(--color-text);font-size:0.92rem;">تحميل كشف حساب PDF رسمي:</strong>
+                  <p style="font-size:0.82rem;margin-top:0.15rem;">كشف حساب مفصل بالأصناف والتواريخ مع رمز QR للتحقق يقدر العامل يحتفظ بيه أو يطبعه.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Model Explorer -->
+      <div class="tab-pane" id="tab-model">
+        <div class="sim-card">
+          <div class="sim-header">
+            <div>
+              <span style="font-weight:800;font-size:1.05rem;">📦 مستكشف تقدم الموديل ومراحله</span>
+              <div style="font-size:0.78rem;color:#c4b5fd;margin-top:2px;">(موديل كب فاخر Mk109 — دار الأزياء الحديثة)</div>
+            </div>
+            <span class="badge badge-purple">إجمالي المخطط: 4,800 قطعة</span>
+          </div>
+
+          <div style="padding:1.25rem;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:0.75rem;margin-bottom:1.25rem;">
+              <div style="background:var(--color-surface-2);padding:0.75rem;border-radius:var(--radius-md);border:1px solid var(--color-border);">
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">كود الموديل</div>
+                <div style="font-size:1rem;font-weight:800;color:var(--color-primary);">Mk109 (كب)</div>
+              </div>
+              <div style="background:var(--color-surface-2);padding:0.75rem;border-radius:var(--radius-md);border:1px solid var(--color-border);">
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">العميل المخصص</div>
+                <div style="font-size:1rem;font-weight:800;">دار الأزياء الحديثة</div>
+              </div>
+              <div style="background:var(--color-surface-2);padding:0.75rem;border-radius:var(--radius-md);border:1px solid var(--color-border);">
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">عدد الأصناف (SKUs)</div>
+                <div style="font-size:1rem;font-weight:800;color:var(--color-secondary);">12 نوع</div>
+              </div>
+              <div style="background:var(--color-surface-2);padding:0.75rem;border-radius:var(--radius-md);border:1px solid var(--color-border);">
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">تكلفة المصنعية</div>
+                <div style="font-size:1rem;font-weight:800;color:var(--color-success);">6.35 ج.م / قطعة</div>
+              </div>
+            </div>
+
+            <!-- Stages Table with Progress -->
+            <div style="font-size:0.9rem;font-weight:800;margin-bottom:0.5rem;">⚙️ مراحل الإنتاج المخصصة للموديل ونسب الإنجاز:</div>
+            <div class="table-responsive">
+              <table style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:right;min-width:480px;">
+                <thead>
+                  <tr style="background:var(--color-surface-2);border-bottom:1px solid var(--color-border);">
+                    <th style="padding:0.6rem 0.8rem;">المرحلة</th>
+                    <th style="padding:0.6rem 0.8rem;">سعر القطعة</th>
+                    <th style="padding:0.6rem 0.8rem;">المخطط</th>
+                    <th style="padding:0.6rem 0.8rem;">المنجز</th>
+                    <th style="padding:0.6rem 0.8rem;">المتبقي</th>
+                    <th style="padding:0.6rem 0.8rem;min-width:140px;">نسبة الإنجاز</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--color-border-light);">
+                    <td style="padding:0.6rem 0.8rem;font-weight:700;">1. أوفر تحضير جسم</td>
+                    <td style="padding:0.6rem 0.8rem;">0.85 ج.م</td>
+                    <td style="padding:0.6rem 0.8rem;">4,800</td>
+                    <td style="padding:0.6rem 0.8rem;font-weight:800;color:var(--color-primary);">4,800</td>
+                    <td style="padding:0.6rem 0.8rem;color:var(--color-success);font-weight:700;">0 (مكتمل)</td>
+                    <td style="padding:0.6rem 0.8rem;">
+                      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%;background:var(--color-success);"></div></div>
+                      <span style="font-size:0.72rem;color:var(--color-success);font-weight:700;">100% مكتمل</span>
+                    </td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--color-border-light);">
+                    <td style="padding:0.6rem 0.8rem;font-weight:700;">2. ابرتين تركيب كب</td>
+                    <td style="padding:0.6rem 0.8rem;">1.75 ج.م</td>
+                    <td style="padding:0.6rem 0.8rem;">4,800</td>
+                    <td style="padding:0.6rem 0.8rem;font-weight:800;color:var(--color-primary);">3,600</td>
+                    <td style="padding:0.6rem 0.8rem;color:var(--color-warning);font-weight:700;">1,200</td>
+                    <td style="padding:0.6rem 0.8rem;">
+                      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:75%;"></div></div>
+                      <span style="font-size:0.72rem;color:var(--color-text-muted);font-weight:700;">75%</span>
+                    </td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--color-border-light);">
+                    <td style="padding:0.6rem 0.8rem;font-weight:700;">3. استك علوي وسفلي</td>
+                    <td style="padding:0.6rem 0.8rem;">1.50 ج.م</td>
+                    <td style="padding:0.6rem 0.8rem;">4,800</td>
+                    <td style="padding:0.6rem 0.8rem;font-weight:800;color:var(--color-primary);">2,880</td>
+                    <td style="padding:0.6rem 0.8rem;color:var(--color-warning);font-weight:700;">1,920</td>
+                    <td style="padding:0.6rem 0.8rem;">
+                      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:60%;"></div></div>
+                      <span style="font-size:0.72rem;color:var(--color-text-muted);font-weight:700;">60%</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0.6rem 0.8rem;font-weight:700;">4. تجميع جناب وتشطيب</td>
+                    <td style="padding:0.6rem 0.8rem;">2.25 ج.م</td>
+                    <td style="padding:0.6rem 0.8rem;">4,800</td>
+                    <td style="padding:0.6rem 0.8rem;font-weight:800;color:var(--color-primary);">2,160</td>
+                    <td style="padding:0.6rem 0.8rem;color:var(--color-danger);font-weight:700;">2,640</td>
+                    <td style="padding:0.6rem 0.8rem;">
+                      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:45%;background:#d946a8;"></div></div>
+                      <span style="font-size:0.72rem;color:var(--color-text-muted);font-weight:700;">45% (نقطة تركيز)</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Reports Preview -->
+      <div class="tab-pane" id="tab-reports">
+        <div class="sim-card">
+          <div class="sim-header">
+            <div>
+              <span style="font-weight:800;font-size:1.05rem;">📑 نماذج التقارير المعتمدة وتصدير PDF</span>
+              <div style="font-size:0.78rem;color:#c4b5fd;margin-top:2px;">(تقارير عربية 100% مع أكواد QR للتحقق)</div>
+            </div>
+            <span class="badge badge-purple">جاهزة للطباعة والأرشفة</span>
+          </div>
+
+          <div style="padding:1.25rem;display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:1rem;">
+            <!-- Report 1 -->
+            <div style="background:var(--color-surface-2);border:1.5px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;text-align:center;">
+              <div style="font-size:2.2rem;margin-bottom:0.5rem;">📦</div>
+              <div style="font-weight:800;font-size:0.95rem;margin-bottom:0.25rem;">تقرير الموديلات</div>
+              <p style="font-size:0.8rem;margin-bottom:0.85rem;">إنتاج مجمع ونسب إنجاز لكل مرحلة وصنف مع أكواد QR.</p>
+              <span class="badge badge-purple" style="font-size:0.72rem;">تصدير PDF فوري</span>
+            </div>
+
+            <!-- Report 2 -->
+            <div style="background:var(--color-surface-2);border:1.5px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;text-align:center;">
+              <div style="font-size:2.2rem;margin-bottom:0.5rem;">💰</div>
+              <div style="font-weight:800;font-size:0.95rem;margin-bottom:0.25rem;">ماليات ومستحقات العمال</div>
+              <p style="font-size:0.8rem;margin-bottom:0.85rem;">كشف إنتاج ومستحقات مفصل لكل عامل بالقرش لتصفية الأجور.</p>
+              <span class="badge badge-success" style="font-size:0.72rem;">دقة 100% بدون خطأ</span>
+            </div>
+
+            <!-- Report 3 -->
+            <div style="background:var(--color-surface-2);border:1.5px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;text-align:center;">
+              <div style="font-size:2.2rem;margin-bottom:0.5rem;">👥</div>
+              <div style="font-weight:800;font-size:0.95rem;margin-bottom:0.25rem;">تقرير طلبيات العملاء</div>
+              <p style="font-size:0.8rem;margin-bottom:0.85rem;">متابعة كميات كل عميل وقيمة الإنتاج ومواعيد التسليم.</p>
+              <span class="badge badge-pink" style="font-size:0.72rem;">متابعة التسليمات</span>
+            </div>
+
+            <!-- Report 4 -->
+            <div style="background:var(--color-surface-2);border:1.5px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;text-align:center;">
+              <div style="font-size:2.2rem;margin-bottom:0.5rem;">⚙️</div>
+              <div style="font-weight:800;font-size:0.95rem;margin-bottom:0.25rem;">تقرير تكلفة المراحل</div>
+              <p style="font-size:0.8rem;margin-bottom:0.85rem;">تحليل إنتاجية كل مرحلة واكتشاف الاختناقات وتكلفة التشغيل.</p>
+              <span class="badge badge-warning" style="font-size:0.72rem;">كشف الاختناقات</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Step-by-Step Workflow
+       ============================================================ -->
+  <section class="section" id="workflow">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-pink section-tag">خطوة بخطوة</span>
+        <h2 class="section-title">دورة العمل في مصنعك من الألف إلى الياء</h2>
+        <p class="section-desc">إزاي الشغل بيمشي بسلاسة وسرعة من أول ما الموديل يدخل المصنع لحد تسليم الطلبية.</p>
+      </div>
+
+      <div class="timeline">
+        <!-- Step 1 -->
+        <div class="timeline-step">
+          <div class="step-number">1</div>
+          <h3 class="step-title">إنشاء الموديل وتسعير المراحل</h3>
+          <p class="step-desc">تعريف الموديل بالمعالج الذكي، تحديد ألوانه ومقاساته وكمياته، وضبط تسعيرة القطعة لكل مرحلة.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="timeline-step">
+          <div class="step-number">2</div>
+          <h3 class="step-title">طباعة كروت الباركود وQR</h3>
+          <p class="step-desc">طباعة بطاقات QR لكل لون ومقاس ولصقها مع قصات القماش وتكتات التشغيل داخل الصالة.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="timeline-step">
+          <div class="step-number">3</div>
+          <h3 class="step-title">تسجيل الإنتاج اليومي السريع</h3>
+          <p class="step-desc">مسح الكود واختيار العامل وتسجيل الكمية. السيستم يثبت السعر ويحسب الأجر ويمنع الزيادات.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="timeline-step">
+          <div class="step-number">4</div>
+          <h3 class="step-title">متابعة صالة الإنتاج حياً</h3>
+          <p class="step-desc">متابعة نسب إنجاز الموديل، وأشطر العمال اليوم، واكتشاف أي مرحلة مأخرة خط التجميع.</p>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="timeline-step">
+          <div class="step-number">5</div>
+          <h3 class="step-title">تصفية الأجور وكشوف PDF</h3>
+          <p class="step-desc">إصدار كشوف حساب العمال والعملاء بضغطة زر واحدة بدقة القرش وبدون خلافات نهائياً.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Interactive ROI / Time Saved Calculator
+       ============================================================ -->
+  <section class="section section-alt" id="calculator">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-purple section-tag">احسب مكسبك</span>
+        <h2 class="section-title">حاسبة التوفير والعائد لمصنعك</h2>
+        <p class="section-desc">حرك المؤشرات لتعرف كم ساعة وفلوس هيوفرها لك السيستم شهرياً.</p>
+      </div>
+
+      <div class="calc-box">
+        <div>
+          <!-- Slider 1 -->
+          <div class="calc-slider-group">
+            <div class="calc-slider-header">
+              <span>عدد عمال الصالة والماكينات:</span>
+              <span id="sliderWorkersVal" style="color:var(--color-primary);font-size:1.15rem;font-weight:900;">35 عامل</span>
+            </div>
+            <input type="range" class="calc-slider" id="sliderWorkers" min="5" max="150" value="35" oninput="calculateSavings()">
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--color-text-muted);margin-top:0.2rem;">
+              <span>5 عمال</span>
+              <span>150 عامل</span>
+            </div>
+          </div>
+
+          <!-- Slider 2 -->
+          <div class="calc-slider-group">
+            <div class="calc-slider-header">
+              <span>ساعات تجميع الدفاتر والحسابات أسبوعياً:</span>
+              <span id="sliderHoursVal" style="color:var(--color-secondary);font-size:1.15rem;font-weight:900;">12 ساعة</span>
+            </div>
+            <input type="range" class="calc-slider" id="sliderHours" min="2" max="40" value="12" oninput="calculateSavings()">
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--color-text-muted);margin-top:0.2rem;">
+              <span>ساعتين</span>
+              <span>40 ساعة</span>
+            </div>
+          </div>
+
+          <div style="background:var(--color-surface-2);border-radius:var(--radius-md);padding:1rem;font-size:0.88rem;color:var(--color-text);">
+            💡 <b>معلومة:</b> السيستم يقلل وقت حسابات الأجور بنسبة أكثر من <b>85%</b> ويمنع أخطاء التسجيل الزائد تماماً.
+          </div>
+        </div>
+
+        <!-- Result Display -->
+        <div class="calc-result-card">
+          <div style="font-size:0.95rem;color:#c4b5fd;font-weight:700;">ساعات عمل وفوضى ستوفرها شهرياً:</div>
+          <div class="calc-result-num" id="calcHoursSaved">41 ساعة</div>
+          <div style="font-size:0.85rem;color:#e2d9f3;margin-bottom:1.25rem;">تقدر تستغلها في زيادة الإنتاج والتركيز على الجودة</div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.15);padding-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;text-align:center;">
+            <div>
+              <div style="font-size:0.75rem;color:#c4b5fd;">نسبة منع أخطاء الحسابات</div>
+              <div style="font-size:1.25rem;font-weight:800;color:#38ef7d;">100%</div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem;color:#c4b5fd;">سرعة إصدار كشف الحساب</div>
+              <div style="font-size:1.25rem;font-weight:800;color:#38ef7d;">ثانيتين فقط</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Target Roles & Personas
+       ============================================================ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-pink section-tag">لكل فريق العمل</span>
+        <h2 class="section-title">مين في مصنعك هيستفيد من النظام؟</h2>
+        <p class="section-desc">كل شخص في المصنع صممنا له أدوات تسهل شغله اليومي وتحميه من المشاكل.</p>
+      </div>
+
+      <div class="roles-grid">
+        <!-- Role 1 -->
+        <div class="role-card">
+          <div class="role-avatar">👔</div>
+          <h3 class="role-name">صاحب المصنع والإدارة</h3>
+          <p class="role-benefit">
+            سيطرة كاملة على تكلفة كل قطعة، مراقبة تقدم الطلبيات أولاً بأول، وتقارير أرباح وإنتاجية واضحة في أي وقت بدون الاعتماد على ذاكرة أو دفاتر حد.
+          </p>
+        </div>
+
+        <!-- Role 2 -->
+        <div class="role-card">
+          <div class="role-avatar">📐</div>
+          <h3 class="role-name">مدير الإنتاج والمشرفين</h3>
+          <p class="role-benefit">
+            متابعة فورية لكل خط إنتاج وماكينة، معرفة المرحلة اللي مأخرة الشغل (الاختناقات)، وتوزيع العمال والمهارات على الموديلات بأعلى كفاءة.
+          </p>
+        </div>
+
+        <!-- Role 3 -->
+        <div class="role-card">
+          <div class="role-avatar">💼</div>
+          <h3 class="role-name">المحاسب المالي</h3>
+          <p class="role-benefit">
+            توفير 90% من وقت الجمع والتدقيق، تصفية حسابات العمال بالقرش بضغطة زر، وإصدار كشوف PDF معتمدة وموثقة بدون أي صداع أو أخطاء جمع.
+          </p>
+        </div>
+
+        <!-- Role 4 -->
+        <div class="role-card">
+          <div class="role-avatar">👷</div>
+          <h3 class="role-name">عمال الصالة والماكينات</h3>
+          <p class="role-benefit">
+            شفافية كاملة وراحة بال، العامل يقدر يتابع إنتاجه وأرباحه يوم بيوم على تليجرام بدون شك أو قلق، وبدون ما يضيع وقته في السؤال.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Frequently Asked Questions (FAQ)
+       ============================================================ -->
+  <section class="section section-alt" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-purple section-tag">إجابات واضحة</span>
+        <h2 class="section-title">الأسئلة الشائعة حول النظام</h2>
+        <p class="section-desc">إجابات بالعامية المصرية البسيطة على أكثر الأسئلة اللي بتخطر في بال أصحاب المصانع.</p>
+      </div>
+
+      <div class="faq-list">
+        <!-- FAQ 1 -->
+        <div class="faq-item open">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>هل السيستم محتاج أجهزة كمبيوتر غالية في صالة الإنتاج؟</span>
+            <span class="faq-icon">▼</span>
+          </div>
+          <div class="faq-answer">
+            لا خالص! السيستم بيشتغل على أي كمبيوتر، لابتوب، تابلت، أو حتى موبايل عادي. المشرف يقدر يسجل الإنتاج من موبايله بمسح كود QR، والعمال بيتابعوا حساباتهم من تطبيق تليجرام العادي على تليفوناتهم.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>لو غيرت سعر مرحلة في نص الشهر، هل الحسابات القديمة هتتلخبط؟</span>
+            <span class="faq-icon">▼</span>
+          </div>
+          <div class="faq-answer">
+            مستحيل! السيستم بيستخدم تقنية (تثبيت السعر التاريخي Unit Price Snapshot)، يعني أي سجل إنتاج بيتحفظ بالسعر اللي كان ساري لحظة تسجيله. لو غيرت السعر النهاردة، كل السجلات القديمة بتفضل محفوظة بسعرها الأصلي بالقرش بدون أي لخبطة.
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>هل العامل يقدر يلغي أو يعدل إنتاجه بمزاجه؟</span>
+            <span class="faq-icon">▼</span>
+          </div>
+          <div class="faq-answer">
+            لا يمكن. سجلات الإنتاج في السيستم غير قابلة للتعديل العشوائي للحفاظ على الأمان والتدقيق. الإلغاء مسموح فقط للمشرفين المصرح لهم مع كتابة سبب الإلغاء وتوثيق اسم من قام بالإلغاء وتاريخه بالساعة والدقيقة.
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>إزاي العمال بيستخدموا تليجرام بدون ما يحفظوا كلمات مرور؟</span>
+            <span class="faq-icon">▼</span>
+          </div>
+          <div class="faq-answer">
+            بمنتهى السهولة! العامل بيفتح بوت تليجرام ويضغط على "تسجيل الدخول برقم الهاتف". البوت بيطابق الرقم مع المسجل في إدارة العمال، وبيديله روابط دخول سريعة وآمنة (Magic Link) شغالة لمدة ساعة واحدة للاطلاع على لوحة تحكمه وكشوف حسابه.
+          </div>
+        </div>
+
+        <!-- FAQ 5 -->
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>هل التقارير بتطلع عربي ومظبوطة للطباعة والتوثيق؟</span>
+            <span class="faq-icon">▼</span>
+          </div>
+          <div class="faq-answer">
+            نعم 100%! محرك تقارير PDF في السيستم مصمم خصيصاً للغة العربية بدعم كامل للاتجاه من اليمين لليسار، مع ترقيم صفحات ديناميكي (صفحة X من Y)، وأكواد QR ذكية تتيح للعميل أو الإدارة التحقق من صحة التقرير بالمسح بالكاميرا.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Call To Action
+       ============================================================ -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <h2 class="cta-title">جاهز تنقل مصنعك لمستوى تاني من السيطرة والأرباح؟</h2>
+        <p class="cta-desc">
+          ريح بالك من دفاتر الحسابات، خناقات العمال، وتأخير الطلبيات. ابدأ النهاردة ونظم إنتاجك بنظام ذكي ومحكم يحسب لك كل قرش.
+        </p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;">
+          <a href="#live-demo" class="btn btn-primary btn-lg" style="background:#ffffff;color:var(--color-primary);box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+            <span>⚡ ابدأ التجربة التفاعلية الآن</span>
+          </a>
+          <a href="#top" class="btn btn-secondary btn-lg" style="background:rgba(255,255,255,0.12);color:white;border-color:rgba(255,255,255,0.25);">
+            <span>↑ العودة لأعلى الصفحة</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Footer
+       ============================================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">🏭 مصنع الوردة الحمراء للملابس الجاهزة</div>
+          <p style="color:#9d8ec2;font-size:0.85rem;line-height:1.6;margin-bottom:1rem;">
+            نظام متكامل لإدارة ومتابعة الإنتاج والعمليات الصناعية، حساب أجور القطعة، وتكامل تليجرام الذكي مع خطوط التشغيل.
+          </p>
+          <span class="badge badge-dark">إصدار الإنتاج الصناعي المستقر</span>
+        </div>
+
+        <div>
+          <div style="color:white;font-weight:700;margin-bottom:0.75rem;font-size:0.95rem;">أقسام النظام الأساسية</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:0.4rem;font-size:0.82rem;">
+            <li>• معالج إنشاء وتوصيف الموديلات والأصناف</li>
+            <li>• تسجيل الإنتاج اليومي السريع والمحكم</li>
+            <li>• بوابة العمال الذكية عبر تليجرام</li>
+            <li>• لوحة متابعة الإنتاج اليومية الحية</li>
+            <li>• تقارير الموديلات والعمال والعملاء المعتمدة</li>
+          </ul>
+        </div>
+
+        <div>
+          <div style="color:white;font-weight:700;margin-bottom:0.75rem;font-size:0.95rem;">معايير الدقة والأمان</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:0.4rem;font-size:0.82rem;">
+            <li>✓ حماية من التسجيل الزائد وتكرار الكميات</li>
+            <li>✓ تثبيت السعر التاريخي للقطعة (Unit Price Snapshot)</li>
+            <li>✓ سجل تدقيق وإلغاء معتمد بأسباب موثقة</li>
+            <li>✓ تشفير جلسات العمال ودخول سريع بدون باسورد</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        جميع الحقوق محفوظة © نظام إدارة الإنتاج والعمليات الصناعية — مصنع الوردة الحمراء
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       Interactive JavaScript Logic
+       ============================================================ -->
+  <script>
+    // Header shadow on scroll
+    window.addEventListener('scroll', () => {
+      const header = document.getElementById('mainHeader');
+      if (window.scrollY > 20) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Tab Switcher (Touch & Mobile Friendly)
+    function switchTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+
+      if (btnElement) {
+        btnElement.classList.add('active');
+      } else {
+        const matchingBtn = document.querySelector(`.tab-btn[onclick*="${tabId}"]`);
+        if (matchingBtn) matchingBtn.classList.add('active');
+      }
+
+      const targetPane = document.getElementById(tabId);
+      if (targetPane) {
+        targetPane.classList.add('active');
+      }
+
+      // If called programmatically or scrolled, bring tab into view smoothly
+      const nav = document.getElementById('showcaseTabsNav');
+      const activeBtn = btnElement || document.querySelector(`.tab-btn[onclick*="${tabId}"]`);
+      if (nav && activeBtn) {
+        const navRect = nav.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        if (btnRect.left < navRect.left || btnRect.right > navRect.right) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+    }
+
+    // FAQ Accordion
+    function toggleFaq(el) {
+      const parent = el.parentElement;
+      const isOpen = parent.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('open'));
+      if (!isOpen) {
+        parent.classList.add('open');
+      }
+    }
+
+    // Interactive Production Simulator Logic
+    function updateSimCalculation() {
+      const stageSelect = document.getElementById('simStage');
+      const selectedOption = stageSelect.options[stageSelect.selectedIndex];
+      const unitPrice = parseFloat(selectedOption.getAttribute('data-price') || '1.75');
+      
+      const qtyInput = document.getElementById('simQty');
+      let qty = parseInt(qtyInput.value || '0');
+      if (qty < 0) qty = 0;
+
+      const warningEl = document.getElementById('simWarning');
+      if (qty > 1200) {
+        warningEl.style.display = 'block';
+        warningEl.textContent = '⚠️ تحذير: الكمية المدخلة تتجاوز المخطط المتبقي لهذا الصنف (1,200 قطعة)!';
+      } else {
+        warningEl.style.display = 'none';
+      }
+
+      const total = qty * unitPrice;
+
+      document.getElementById('simUnitPriceDisplay').textContent = unitPrice.toFixed(2) + ' ج.م';
+      document.getElementById('simTotalAmountDisplay').textContent = total.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+    }
+
+    function simulateSaveEntry() {
+      const workerSelect = document.getElementById('simWorker');
+      const workerName = workerSelect.options[workerSelect.selectedIndex].text.split('(')[0].trim();
+      
+      const stageSelect = document.getElementById('simStage');
+      const stageName = stageSelect.options[stageSelect.selectedIndex].text.split('(')[0].trim();
+      const unitPrice = parseFloat(stageSelect.options[stageSelect.selectedIndex].getAttribute('data-price') || '1.75');
+
+      const qty = parseInt(document.getElementById('simQty').value || '0');
+      if (qty <= 0) {
+        alert('يرجى إدخال كمية صحيحة أكبر من الصفر.');
+        return;
+      }
+
+      const total = qty * unitPrice;
+      const tbody = document.getElementById('simEntriesBody');
+
+      const newRow = document.createElement('tr');
+      newRow.style.borderBottom = '1px solid var(--color-border-light)';
+      newRow.style.animation = 'fadeIn 0.3s ease';
+      newRow.innerHTML = `
+        <td style="padding:0.5rem 0.6rem;font-weight:700;">${workerName}</td>
+        <td style="padding:0.5rem 0.6rem;"><span class="badge badge-purple" style="font-size:0.72rem;">${stageName}</span></td>
+        <td style="padding:0.5rem 0.6rem;font-weight:800;color:var(--color-primary);">${qty.toLocaleString()}</td>
+        <td style="padding:0.5rem 0.6rem;font-weight:800;color:var(--color-success);">${total.toFixed(2)} ج.م</td>
+      `;
+
+      tbody.insertBefore(newRow, tbody.firstChild);
+
+      const feedback = document.getElementById('simFeedbackMsg');
+      feedback.style.display = 'block';
+      feedback.style.background = '#dcfce7';
+      feedback.style.color = '#166534';
+      feedback.style.border = '1px solid #bbf7d0';
+      feedback.textContent = `✅ تم تسجيل ${qty} قطعة للعامل (${workerName}) بنجاح بمستحق ${total.toFixed(2)} ج.م وتثبيت سعر الوحدة!`;
+
+      setTimeout(() => {
+        feedback.style.display = 'none';
+      }, 4000);
+    }
+
+    // Telegram Bot Simulation Data Switcher (Mobile & Touch Safe)
+    function tgShowData(btnElement, type) {
+      const container = document.getElementById('tgDynamicResponse');
+      document.querySelectorAll('.tg-menu-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnElement) btnElement.classList.add('active');
+
+      container.style.opacity = '0';
+      container.style.transform = 'translateY(4px)';
+
+      setTimeout(() => {
+        if (type === 'today') {
+          container.innerHTML = `
+            <b>📅 تقرير إنتاجك اليوم (27 أغسطس):</b><br>
+            • إجمالي القطع: <b>320 قطعة</b><br>
+            • إجمالي مستحقاتك: <b style="color:#4ade80;">480.00 ج.م</b><br>
+            • عدد العمليات: 3 عمليات مسجلة<br>
+            <div style="margin-top:0.4rem;font-size:0.72rem;color:#94a3b8;">✓ تم التحديث تلقائياً من صالة الإنتاج</div>
+          `;
+        } else if (type === 'this_month') {
+          container.innerHTML = `
+            <b>📊 ملخص إنتاجك لشهر (أغسطس الحالي):</b><br>
+            • إجمالي القطع المنتجة: <b>5,420 قطعة</b><br>
+            • إجمالي أرباحك ومستحقاتك: <b style="color:#4ade80;">8,130.00 ج.م</b><br>
+            • عدد أيام العمل: 22 يوم<br>
+            • متوسط الإنتاج اليومي: 246 قطعة<br>
+            <div style="margin-top:0.4rem;font-size:0.72rem;color:#94a3b8;">✓ كشف حساب معتمد ومباشر</div>
+          `;
+        } else if (type === 'last_month') {
+          container.innerHTML = `
+            <b>⏪ ملخص إنتاج الشهر السابق (يوليو):</b><br>
+            • إجمالي القطع المنتجة: <b>6,150 قطعة</b><br>
+            • إجمالي المستحق المصروف: <b style="color:#4ade80;">9,225.00 ج.م</b><br>
+            • الحالة: 🟢 تم تسوية الحساب والقبض<br>
+            <div style="margin-top:0.4rem;font-size:0.72rem;color:#94a3b8;">✓ سجل أرشيفي مؤرشف</div>
+          `;
+        } else if (type === 'pdf') {
+          container.innerHTML = `
+            <b>📄 كشف حساب رسمي معتمد (PDF):</b><br>
+            • تم تجهيز كشف حسابك لشهر أغسطس بصيغة PDF عالية الجودة.<br>
+            • يحتوي على تفاصيل كل صنف ومرحلة وباركود التحقق.<br>
+            <div style="margin-top:0.5rem;padding:0.45rem;background:#2b5278;border-radius:6px;text-align:center;font-weight:700;cursor:pointer;" onclick="alert('📥 جاري تنزيل كشف الحساب الرسمي المعتمد (PDF)...')">
+              📥 تحميل كشف الحساب (PDF)
+            </div>
+          `;
+        }
+        container.style.opacity = '1';
+        container.style.transform = 'translateY(0)';
+        container.style.transition = 'all 0.25s ease';
+      }, 120);
+    }
+
+    function tgDirectDashboard() {
+      alert('🔗 في السيستم الحقيقي، هذا الزر يفتح لوحة تحكم العامل الكاملة في المتصفح عبر رابط دخول مشفر ومباشر (Magic Link) بدون كتابة أي كلمة مرور!');
+    }
+
+    // ROI Calculator
+    function calculateSavings() {
+      const workers = parseInt(document.getElementById('sliderWorkers').value);
+      const hours = parseInt(document.getElementById('sliderHours').value);
+
+      document.getElementById('sliderWorkersVal').textContent = workers + ' عامل';
+      document.getElementById('sliderHoursVal').textContent = hours + ' ساعة';
+
+      // Monthly hours currently spent
+      const monthlyHours = hours * 4.3;
+      // System saves ~85% of calculation time
+      const savedHours = Math.round(monthlyHours * 0.85);
+
+      document.getElementById('calcHoursSaved').textContent = savedHours + ' ساعة';
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      updateSimCalculation();
+      calculateSavings();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>نظام نقاط البيع وإدارة المخزون (Market-POS) | دراسة المنتج والدليل التعريفي</title>
+  
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome 6.5.1 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Master Design System & Unified Responsive Styling -->
+  <style>
+    :root {
+      --font-arabic: 'Cairo', 'Tajawal', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      
+      /* Light Theme Palette (Matches Market-POS style.css) */
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-muted: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.95);
+      --bg-sidebar: linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --bg-input: #ffffff;
+      --border-input: #cbd5e1;
+      --border-card: #e2e8f0;
+      --border-light: #f1f5f9;
+      
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+      
+      /* Brand Accents */
+      --color-primary: #4f46e5;
+      --color-primary-light: #6366f1;
+      --color-primary-dark: #3730a3;
+      --color-success: #059669;
+      --color-success-light: #10b981;
+      --color-warning: #d97706;
+      --color-warning-light: #f59e0b;
+      --color-danger: #dc2626;
+      --color-danger-light: #ef4444;
+      --color-purple: #7c3aed;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --shadow-glow: 0 0 25px rgba(79, 70, 229, 0.22);
+    }
+    
+    html.dark {
+      --bg-app: #0b0f19;
+      --bg-card: #151c2c;
+      --bg-card-muted: #111726;
+      --bg-header: rgba(21, 28, 44, 0.95);
+      --bg-sidebar: linear-gradient(180deg, #070a12 0%, #0d1222 50%, #070a12 100%);
+      --bg-input: #0f172a;
+      --border-input: #334155;
+      --border-card: #232f45;
+      --border-light: #1e293b;
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-inverse: #0f172a;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+      --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.35);
+    }
+    
+    * {
+      font-family: var(--font-arabic);
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+    
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-secondary);
+      direction: rtl;
+      min-height: 100vh;
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-primary);
+    }
+    
+    /* Layout Containers */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    @media (min-width: 768px) {
+      .container {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+    
+    /* ── Top Navigation Bar ── */
+    header.showcase-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-header);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-card);
+      transition: all 0.3s ease;
+    }
+    
+    .nav-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 12px;
+    }
+    
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+    
+    .brand-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 50%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+      flex-shrink: 0;
+    }
+    
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+    }
+    @media (min-width: 1024px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+    
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-links a:hover {
+      color: var(--color-primary);
+    }
+    
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    
+    .mobile-menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    @media (min-width: 1024px) {
+      .mobile-menu-btn {
+        display: none;
+      }
+    }
+    
+    /* Mobile Drawer Navigation */
+    #mobile-drawer {
+      position: fixed;
+      top: 0;
+      right: -290px;
+      width: 280px;
+      height: 100vh;
+      background: var(--bg-card);
+      z-index: 200;
+      box-shadow: -5px 0 25px rgba(0, 0, 0, 0.2);
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    #mobile-drawer.open {
+      right: 0;
+    }
+    #drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 190;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-card);
+      margin-bottom: 20px;
+    }
+    .drawer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-links a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      background: var(--bg-card-muted);
+      transition: all 0.2s ease;
+    }
+    .drawer-links a:hover, .drawer-links a:active {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+    
+    /* ── Buttons ── */
+    .btn-pill {
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      text-decoration: none;
+      user-select: none;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+    
+    .btn-pill-primary {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
+    }
+    .btn-pill-primary:hover {
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.42);
+      transform: translateY(-1px);
+    }
+    
+    .btn-pill-success {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+    }
+    .btn-pill-success:hover {
+      background: linear-gradient(135deg, #047857 0%, #059669 100%);
+      box-shadow: 0 6px 20px rgba(5, 150, 105, 0.38);
+      transform: translateY(-1px);
+    }
+    
+    .btn-pill-outline {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-card);
+    }
+    .btn-pill-outline:hover {
+      background: var(--bg-card-muted);
+      border-color: #cbd5e1;
+      color: var(--color-primary);
+    }
+    
+    /* ── Cards & Glassmorphism ── */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-md);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .glass-card:hover {
+      border-color: rgba(99, 102, 241, 0.35);
+      box-shadow: var(--shadow-xl);
+    }
+    
+    /* ── Badges ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+    }
+    .badge-primary {
+      background: rgba(79, 70, 229, 0.12);
+      color: var(--color-primary);
+      border: 1px solid rgba(79, 70, 229, 0.25);
+    }
+    .badge-success {
+      background: rgba(5, 150, 105, 0.12);
+      color: var(--color-success);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+    }
+    .badge-warning {
+      background: rgba(217, 119, 6, 0.12);
+      color: var(--color-warning);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+    }
+    .badge-danger {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--color-danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+    
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-success);
+      display: inline-block;
+      animation: pulseAnim 2s infinite ease-in-out;
+    }
+    @keyframes pulseAnim {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+    
+    /* ── Section Headings ── */
+    .section-head {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 36px auto;
+    }
+    .section-head .badge {
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .section-head p {
+      font-size: clamp(13px, 2.5vw, 15px);
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.65;
+    }
+    
+    /* ── Hero Section ── */
+    .hero-section {
+      padding: 40px 0 60px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-backdrop {
+      position: absolute;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 900px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(59, 130, 246, 0.04) 50%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    
+    .hero-content h1 {
+      font-size: clamp(25px, 5.5vw, 42px);
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin: 16px 0;
+      letter-spacing: -0.02em;
+    }
+    
+    .hero-content h1 span.gradient-text {
+      background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    
+    .hero-content p.hero-subtitle {
+      font-size: clamp(14px, 3vw, 16.5px);
+      color: var(--text-secondary);
+      font-weight: 600;
+      line-height: 1.75;
+      max-width: 720px;
+      margin: 0 auto 26px auto;
+    }
+    
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    
+    .hero-highlights-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      margin: 0 auto;
+      max-width: 100%;
+    }
+    .highlight-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+    .highlight-item i {
+      color: var(--color-primary);
+      font-size: 14px;
+    }
+    
+    /* ── Interactive Application Showcase Shell (Mockup) ── */
+    .app-showcase-shell {
+      margin-top: 36px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 24px;
+      box-shadow: var(--shadow-xl), var(--shadow-glow);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .shell-topbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    @media (min-width: 768px) {
+      .shell-topbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    
+    .shell-dots-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    
+    .shell-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shell-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .shell-dot.red { background: #ef4444; }
+    .shell-dot.yellow { background: #f59e0b; }
+    .shell-dot.green { background: #10b981; }
+    
+    .shell-tab-buttons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px;
+      border-radius: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .shell-tab-buttons::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .shell-tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .shell-tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .shell-tab-btn.active {
+      background: var(--color-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+    }
+    
+    .shell-body {
+      padding: 16px;
+      background: var(--bg-app);
+      min-height: 480px;
+    }
+    @media (min-width: 768px) {
+      .shell-body {
+        padding: 22px;
+      }
+    }
+    
+    .shell-view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .shell-view.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* ── Responsive Grids ── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+    }
+    
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+    }
+    
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 480px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+    
+    /* ── Problem vs Solution ── */
+    .comparison-section {
+      padding: 60px 0;
+      background: var(--bg-card-muted);
+      border-top: 1px solid var(--border-card);
+      border-bottom: 1px solid var(--border-card);
+    }
+    @media (min-width: 768px) {
+      .comparison-section {
+        padding: 80px 0;
+      }
+    }
+    
+    .comparison-card {
+      padding: 22px;
+      border-radius: 20px;
+      height: 100%;
+    }
+    @media (min-width: 768px) {
+      .comparison-card {
+        padding: 28px;
+      }
+    }
+    
+    .comparison-card.bad {
+      background: var(--bg-card);
+      border: 2px solid rgba(239, 68, 68, 0.25);
+    }
+    .comparison-card.good {
+      background: var(--bg-card);
+      border: 2px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.1);
+    }
+    
+    .card-header-flag {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .flag-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .bad .flag-icon {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .good .flag-icon {
+      background: #d1fae5;
+      color: #059669;
+    }
+    
+    .problem-list, .solution-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .item-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .bad .item-icon {
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+    }
+    .good .item-icon {
+      background: rgba(5, 150, 105, 0.15);
+      color: #059669;
+    }
+    .item-text h4 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    .item-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.55;
+    }
+    
+    /* ── Feature Cards ── */
+    .features-section {
+      padding: 60px 0;
+    }
+    @media (min-width: 768px) {
+      .features-section {
+        padding: 80px 0;
+      }
+    }
+    
+    .feature-box {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .feature-top {
+      margin-bottom: 16px;
+    }
+    .feature-icon-bubble {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+    .feature-box h3 {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .feature-box p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.6;
+    }
+    .feature-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+    .feature-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--bg-card-muted);
+      color: var(--text-secondary);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    
+    /* ── Interactive Simulator ── */
+    .simulator-section {
+      padding: 60px 0;
+      background: radial-gradient(circle at top right, rgba(30, 27, 75, 0.08) 0%, transparent 60%);
+    }
+    
+    .pos-sim-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .pos-sim-grid {
+        grid-template-columns: 1fr 340px;
+        gap: 20px;
+      }
+    }
+    
+    .sim-products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    
+    .sim-product-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: right;
+      user-select: none;
+    }
+    .sim-product-card:hover, .sim-product-card:active {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .sim-prod-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+    .sim-prod-price {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--color-primary);
+    }
+    .sim-prod-stock {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    
+    /* ── Responsive Table Helper ── */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .sim-cart-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+      min-width: 320px;
+    }
+    .sim-cart-table th {
+      background: var(--bg-card-muted);
+      padding: 8px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-card);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .sim-cart-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    
+    /* ── Thermal Receipt ── */
+    .receipt-paper {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+      border-top: 4px solid var(--color-primary);
+      max-width: 300px;
+      margin: 0 auto;
+      font-size: 11px;
+    }
+    .receipt-store-title {
+      text-align: center;
+      font-weight: 900;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+    .receipt-dashed-line {
+      border-bottom: 1.5px dashed #cbd5e1;
+      margin: 8px 0;
+    }
+    
+    /* ── Workflow Steps ── */
+    .workflow-steps-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 30px;
+    }
+    @media (min-width: 640px) {
+      .workflow-steps-wrapper {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .workflow-steps-wrapper {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+      }
+    }
+    
+    .step-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+    .step-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--color-primary);
+    }
+    .step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px auto;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+    .step-card h4 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .step-card p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    
+    /* ── Roles Section ── */
+    .role-card {
+      padding: 24px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .role-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .role-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .role-perks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .role-perks li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .role-perks li i {
+      color: var(--color-success);
+      font-size: 12px;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    
+    /* ── FAQ Section ── */
+    .faq-section {
+      padding: 60px 0;
+    }
+    .faq-accordion {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .faq-item.active {
+      border-color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .faq-question {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      user-select: none;
+      gap: 10px;
+    }
+    .faq-question i {
+      transition: transform 0.25s ease;
+      color: var(--color-primary);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .faq-item.active .faq-question i {
+      transform: rotate(180deg);
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 18px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      line-height: 1.65;
+    }
+    .faq-item.active .faq-answer {
+      max-height: 240px;
+      padding: 0 18px 16px 18px;
+    }
+    
+    /* ── Call To Action Banner ── */
+    .cta-banner-section {
+      padding: 50px 0 70px 0;
+    }
+    .cta-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 24px;
+      padding: 40px 20px;
+      color: #ffffff;
+      text-align: center;
+      box-shadow: var(--shadow-xl);
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      .cta-box {
+        padding: 50px 36px;
+        border-radius: 30px;
+      }
+    }
+    .cta-box .glow-bg {
+      position: absolute;
+      top: -50%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 500px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-box h2 {
+      font-size: clamp(22px, 4.5vw, 32px);
+      font-weight: 900;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+      line-height: 1.3;
+    }
+    .cta-box p {
+      font-size: clamp(13px, 2.5vw, 15px);
+      color: #c7d2fe;
+      max-width: 640px;
+      margin: 0 auto 28px auto;
+      font-weight: 600;
+      line-height: 1.65;
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* ── Footer ── */
+    footer.showcase-footer {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-card);
+      padding: 30px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .footer-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+    @media (min-width: 768px) {
+      .footer-content {
+        flex-direction: row;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="drawer-overlay" onclick="toggleMobileMenu()"></div>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-drawer">
+    <div class="drawer-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="brand-icon-box" style="width: 32px; height: 32px; font-size: 14px;">
+          <i class="fas fa-store"></i>
+        </div>
+        <strong style="font-size: 14px; color: var(--text-primary);">ماركت بابا عادل</strong>
+      </div>
+      <button onclick="toggleMobileMenu()" style="background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer;">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <ul class="drawer-links">
+      <li><a href="#overview" onclick="toggleMobileMenu()"><i class="fas fa-desktop"></i> شاشات السيستم الحية</a></li>
+      <li><a href="#problem-solution" onclick="toggleMobileMenu()"><i class="fas fa-bolt"></i> قبل وبعد السيستم</a></li>
+      <li><a href="#features" onclick="toggleMobileMenu()"><i class="fas fa-layer-group"></i> أهم المميزات</a></li>
+      <li><a href="#interactive-demo" onclick="toggleMobileMenu()"><i class="fas fa-laptop-code"></i> جرب الكاشير لايف</a></li>
+      <li><a href="#roles" onclick="toggleMobileMenu()"><i class="fas fa-users-gear"></i> الصلاحيات والأمان</a></li>
+      <li><a href="#faq" onclick="toggleMobileMenu()"><i class="fas fa-circle-question"></i> الأسئلة الشائعة</a></li>
+    </ul>
+
+    <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-card);">
+      <a href="#interactive-demo" onclick="toggleMobileMenu()" class="btn-pill btn-pill-primary" style="width: 100%;">
+        <i class="fas fa-play"></i> تجربة المحاكي التفاعلي
+      </a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       1. NAVIGATION BAR
+  ══════════════════════════════════════════════════════════ -->
+  <header class="showcase-navbar">
+    <div class="container">
+      <div class="nav-wrapper">
+        
+        <!-- Brand Logo & Name -->
+        <a href="#hero" class="brand-group">
+          <div class="brand-icon-box">
+            <i class="fas fa-store"></i>
+          </div>
+          <div class="brand-text">
+            <h1>ماركت بابا عادل</h1>
+            <span><span class="pulse-dot"></span> نقاط البيع والمخزون POS</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <ul class="nav-links">
+          <li><a href="#overview"><i class="fas fa-compass"></i> نظرة عامة</a></li>
+          <li><a href="#problem-solution"><i class="fas fa-bolt"></i> قبل وبعد السيستم</a></li>
+          <li><a href="#features"><i class="fas fa-layer-group"></i> أهم المميزات</a></li>
+          <li><a href="#interactive-demo"><i class="fas fa-laptop-code"></i> جرب الكاشير لايف</a></li>
+          <li><a href="#roles"><i class="fas fa-users-gear"></i> الصلاحيات</a></li>
+          <li><a href="#faq"><i class="fas fa-circle-question"></i> الأسئلة الشائعة</a></li>
+        </ul>
+
+        <!-- Right Action Buttons & Mobile Toggle -->
+        <div class="nav-actions">
+          <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="تبديل الوضع الليلي / الفاتح">
+            <i class="fas fa-moon" id="theme-icon"></i>
+          </button>
+          
+          <a href="#interactive-demo" class="btn-pill btn-pill-primary" style="display: none;">
+            <i class="fas fa-cash-register"></i>
+            <span>جرّب الكاشير</span>
+          </a>
+
+          <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="القائمة">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════
+       2. HERO SECTION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="hero-section" id="hero">
+    <div class="hero-backdrop"></div>
+    <div class="container">
+      
+      <div class="hero-content">
+        <div class="badge badge-primary">
+          <i class="fas fa-sparkles"></i>
+          <span>نظام مصري متكامل ومصمم خصيصاً للسوبرماركت والأنشطة التجارية</span>
+        </div>
+
+        <h1>
+          سيبك من الدفاتر ولخبطة الوردية..<br>
+          <span class="gradient-text">أدِر السوبرماركت بتاعك من شاشة واحدة بكل ذكاء</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          منظومة كاشير سريعة جداً بالباركود، تتبع دقيق للمخزون بحسب أسبقية انتهاء الصلاحية (FEFO)، مطابقة فورية لدرج الكاشير بالقرش، وتقارير أرباح حقيقية بتكلفة الشراء الفعلية.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#interactive-demo" class="btn-pill btn-pill-success" style="font-size: 14px; padding: 12px 24px;">
+            <i class="fas fa-play-circle text-base"></i>
+            <span>تصفح شاشات النظام التفاعلية</span>
+          </a>
+          <a href="#features" class="btn-pill btn-pill-outline" style="font-size: 14px; padding: 12px 20px;">
+            <i class="fas fa-boxes-stacked"></i>
+            <span>اعرف كل مميزات البرنامج</span>
+          </a>
+        </div>
+
+        <div class="hero-highlights-strip">
+          <div class="highlight-item">
+            <i class="fas fa-barcode"></i>
+            <span>بيع فوري بالباركود (F2 / F12)</span>
+          </div>
+          <div class="highlight-item">
+            <i class="fas fa-shield-halved" style="color: var(--color-success);"></i>
+            <span>حماية من التوالف بنظام FEFO</span>
+          </div>
+          <div class="highlight-item">
+            <i class="fas fa-mobile-screen-button" style="color: var(--color-purple);"></i>
+            <span>دعم إنستاباي، فودافون كاش، وفيزا</span>
+          </div>
+          <div class="highlight-item">
+            <i class="fas fa-calculator" style="color: var(--color-warning);"></i>
+            <span>تقفيل وردية ومطابقة كاش 100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           2.1 HIGH-FIDELITY INTERACTIVE APPLICATION SHELL PREVIEW
+      ══════════════════════════════════════════════════════════ -->
+      <div class="app-showcase-shell" id="overview">
+        
+        <!-- Shell Top Bar with Responsive Tabs -->
+        <div class="shell-topbar">
+          <div class="shell-dots-group">
+            <div class="shell-dots">
+              <span class="shell-dot red"></span>
+              <span class="shell-dot yellow"></span>
+              <span class="shell-dot green"></span>
+            </div>
+            <span style="font-size: 11.5px; font-weight: 800; color: #cbd5e1;">
+              <i class="fas fa-desktop ml-1"></i> شاشات السيستم الأصلية
+            </span>
+          </div>
+
+          <div class="shell-tab-buttons">
+            <button class="shell-tab-btn active" onclick="switchMockTab('tab-pos', this)">
+              <i class="fas fa-cash-register"></i> شاشة البيع (POS)
+            </button>
+            <button class="shell-tab-btn" onclick="switchMockTab('tab-dashboard', this)">
+              <i class="fas fa-chart-pie"></i> لوحة التحكم
+            </button>
+            <button class="shell-tab-btn" onclick="switchMockTab('tab-inventory', this)">
+              <i class="fas fa-warehouse"></i> دفعات الصلاحية (FEFO)
+            </button>
+            <button class="shell-tab-btn" onclick="switchMockTab('tab-shift', this)">
+              <i class="fas fa-user-clock"></i> تقفيل الوردية
+            </button>
+            <button class="shell-tab-btn" onclick="switchMockTab('tab-profit', this)">
+              <i class="fas fa-coins"></i> تقرير الأرباح
+            </button>
+            <button class="shell-tab-btn" onclick="switchMockTab('tab-receipt', this)">
+              <i class="fas fa-receipt"></i> الفاتورة الحرارية
+            </button>
+          </div>
+        </div>
+
+        <!-- Shell Inner Views -->
+        <div class="shell-body">
+          
+          <!-- VIEW 1: POS SCREEN -->
+          <div id="tab-pos" class="shell-view active">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              
+              <!-- Barcode Action Bar -->
+              <div class="glass-card" style="padding: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <div style="position: relative; flex: 1; min-width: 200px;">
+                  <i class="fas fa-barcode" style="position: absolute; right: 10px; top: 10px; color: #6366f1;"></i>
+                  <input type="text" readonly value="6221155001248 | لبن جهينة كامل الدسم 1 لتر" style="width: 100%; padding: 7px 32px 7px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: var(--bg-card); font-size: 11.5px; font-weight: 700; color: var(--text-primary);">
+                </div>
+                <span class="badge badge-primary" style="font-size: 10.5px; padding: 5px 10px;"><i class="fas fa-keyboard"></i> F2 مسح</span>
+                <span class="badge badge-warning" style="font-size: 10.5px; padding: 5px 10px;"><i class="fas fa-plus"></i> صنف طارئ</span>
+              </div>
+
+              <div style="display: flex; gap: 14px; flex-direction: column;">
+                
+                <!-- Cart Items Table Container -->
+                <div class="glass-card" style="overflow: hidden;">
+                  <div class="table-responsive">
+                    <table class="sim-cart-table">
+                      <thead>
+                        <tr>
+                          <th>الصنف والبيان</th>
+                          <th style="text-align: center;">الكمية</th>
+                          <th style="text-align: left;">السعر</th>
+                          <th style="text-align: left;">الإجمالي</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            <div style="font-weight: 800; color: var(--text-primary);">جبنة دومتي بلس 500 جم</div>
+                            <div style="font-size: 9.5px; color: var(--color-success); font-weight: 700;">خصم FEFO من دفعة 2026-10-15</div>
+                          </td>
+                          <td style="text-align: center;"><span style="background: var(--bg-card-muted); padding: 2px 8px; border-radius: 6px; font-weight: 900;">2</span></td>
+                          <td style="text-align: left; color: var(--text-muted);">38.00</td>
+                          <td style="text-align: left; font-weight: 900; color: var(--color-primary);">76.00 ج.م</td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <div style="font-weight: 800; color: var(--text-primary);">أرز الضحى 1 كجم فاخر</div>
+                            <div style="font-size: 9.5px; color: var(--text-muted);">باركود: 622300045210</div>
+                          </td>
+                          <td style="text-align: center;"><span style="background: var(--bg-card-muted); padding: 2px 8px; border-radius: 6px; font-weight: 900;">3</span></td>
+                          <td style="text-align: left; color: var(--text-muted);">34.50</td>
+                          <td style="text-align: left; font-weight: 900; color: var(--color-primary);">103.50 ج.م</td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <div style="font-weight: 800; color: var(--text-primary);">شاي العروسة عبوة 250 جم</div>
+                            <span class="badge badge-warning" style="font-size: 8.5px; padding: 1px 5px;">مخزون حرج (4 قطع)</span>
+                          </td>
+                          <td style="text-align: center;"><span style="background: var(--bg-card-muted); padding: 2px 8px; border-radius: 6px; font-weight: 900;">1</span></td>
+                          <td style="text-align: left; color: var(--text-muted);">52.00</td>
+                          <td style="text-align: left; font-weight: 900; color: var(--color-primary);">52.00 ج.م</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Checkout Panel -->
+                <div class="grid-2">
+                  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #fff; padding: 16px; border-radius: 16px; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 11px; font-weight: 700; color: #a5b4fc; display: flex; justify-content: space-between;">
+                      <span>المجموع الإجمالي المطلوب</span>
+                      <span style="background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 8px; font-size: 10px;">6 قطع</span>
+                    </div>
+                    <div style="font-size: 28px; font-weight: 900; color: #ffffff; margin-top: 2px;">231.50 <span style="font-size: 13px; color: #818cf8;">ج.م</span></div>
+                  </div>
+
+                  <div class="glass-card" style="padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="font-size: 11px; font-weight: 800; color: var(--text-secondary);">طرق الدفع:</div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">
+                      <div style="background: var(--color-primary); color: #fff; padding: 6px; border-radius: 8px; text-align: center; font-size: 10px; font-weight: 800;"><i class="fas fa-money-bill-wave"></i> كاش</div>
+                      <div style="background: var(--bg-card-muted); color: var(--text-secondary); padding: 6px; border-radius: 8px; text-align: center; font-size: 10px; font-weight: 800;"><i class="fas fa-paper-plane text-pink-500"></i> إنستاباي</div>
+                      <div style="background: var(--bg-card-muted); color: var(--text-secondary); padding: 6px; border-radius: 8px; text-align: center; font-size: 10px; font-weight: 800;"><i class="fas fa-mobile text-red-500"></i> فودافون</div>
+                    </div>
+                    <div style="background: rgba(5, 150, 105, 0.1); border: 1px solid rgba(5, 150, 105, 0.25); border-radius: 8px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 11px; font-weight: 700; color: var(--color-success);">الباقي (من 250 ج):</span>
+                      <span style="font-size: 13px; font-weight: 900; color: var(--color-success);">18.50 ج.م</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+
+          <!-- VIEW 2: DASHBOARD -->
+          <div id="tab-dashboard" class="shell-view">
+            <div class="grid-4" style="margin-bottom: 14px;">
+              
+              <div class="glass-card" style="padding: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 10.5px; font-weight: 800; color: var(--text-muted);">مبيعات اليوم الإجمالية</span>
+                  <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(79,70,229,0.1); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 12px;"><i class="fas fa-coins"></i></div>
+                </div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--text-primary); margin-top: 4px;">14,850.00 <span style="font-size: 11px; color: var(--color-primary);">ج.م</span></div>
+                <div style="font-size: 10px; font-weight: 700; color: var(--color-success); margin-top: 2px;"><i class="fas fa-arrow-trend-up"></i> 84 فاتورة</div>
+              </div>
+
+              <div class="glass-card" style="padding: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 10.5px; font-weight: 800; color: var(--text-muted);">المقبوضات النقدية (كاش)</span>
+                  <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(5,150,105,0.1); color: var(--color-success); display: flex; align-items: center; justify-content: center; font-size: 12px;"><i class="fas fa-money-bill-wave"></i></div>
+                </div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--text-primary); margin-top: 4px;">9,420.00 <span style="font-size: 11px; color: var(--color-success);">ج.م</span></div>
+                <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); margin-top: 2px;">بالدرج حالياً</div>
+              </div>
+
+              <div class="glass-card" style="padding: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 10.5px; font-weight: 800; color: var(--text-muted);">المدفوعات الإلكترونية</span>
+                  <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(124,58,237,0.1); color: var(--color-purple); display: flex; align-items: center; justify-content: center; font-size: 12px;"><i class="fas fa-mobile-screen"></i></div>
+                </div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--color-purple); margin-top: 4px;">5,430.00 <span style="font-size: 11px;">ج.م</span></div>
+                <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); margin-top: 2px;">إنستاباي وفودافون</div>
+              </div>
+
+              <div class="glass-card" style="padding: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 10.5px; font-weight: 800; color: var(--text-muted);">تنبيهات الصلاحية</span>
+                  <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(220,38,38,0.1); color: var(--color-danger); display: flex; align-items: center; justify-content: center; font-size: 12px;"><i class="fas fa-bell"></i></div>
+                </div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--color-danger); margin-top: 4px;">5 <span style="font-size: 11px; color: var(--text-muted);">تنبيهات</span></div>
+                <div style="font-size: 10px; font-weight: 700; color: var(--color-danger); margin-top: 2px;"><i class="fas fa-circle-exclamation"></i> 2 صلاحية حرجة</div>
+              </div>
+
+            </div>
+
+            <div class="grid-2">
+              <div class="glass-card" style="padding: 16px;">
+                <h4 style="font-size: 13px; font-weight: 900; color: var(--text-primary); margin-bottom: 10px;"><i class="fas fa-clock text-indigo-500"></i> آخر فواتير البيع</h4>
+                <div style="font-size: 11.5px; display: flex; flex-direction: column; gap: 6px;">
+                  <div style="display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 6px; background: var(--bg-card-muted);">
+                    <span><strong>#REC-04A1</strong> (محمود)</span>
+                    <strong>178.00 ج.م <span class="badge badge-success" style="font-size: 8px;">كاش</span></strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 6px; background: var(--bg-card-muted);">
+                    <span><strong>#REC-04A2</strong> (أحمد)</span>
+                    <strong>412.50 ج.م <span class="badge badge-primary" style="font-size: 8px;">إنستاباي</span></strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card" style="padding: 16px;">
+                <h4 style="font-size: 13px; font-weight: 900; color: var(--text-primary); margin-bottom: 10px;"><i class="fas fa-triangle-exclamation text-amber-500"></i> تنبيهات الصلاحية العاجلة</h4>
+                <div style="font-size: 11.5px; display: flex; flex-direction: column; gap: 6px;">
+                  <div style="display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 6px; background: rgba(220,38,38,0.08); border-right: 3px solid #dc2626;">
+                    <span><strong>زبادي جهينة لايت</strong> (15 علبة)</span>
+                    <span class="badge badge-danger" style="font-size: 9px;">باقي 3 أيام</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 6px; background: rgba(217,119,6,0.08); border-right: 3px solid #d97706;">
+                    <span><strong>عصير بيتي برتقال</strong> (24 علبة)</span>
+                    <span class="badge badge-warning" style="font-size: 9px;">باقي 12 يوم</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 3: INVENTORY FEFO -->
+          <div id="tab-inventory" class="shell-view">
+            <div class="glass-card" style="padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <h3 style="font-size: 13px; font-weight: 900; color: var(--text-primary);">دفعات المخزون وسياسة الصلاحية (FEFO)</h3>
+                <p style="font-size: 11px; color: var(--text-muted);">السيستم يخصم تلقائياً من الدفعة الأقرب انتهاءً أولاً</p>
+              </div>
+              <span class="badge badge-success"><i class="fas fa-check"></i> FEFO مفعّل</span>
+            </div>
+
+            <div class="glass-card" style="overflow: hidden;">
+              <div class="table-responsive">
+                <table class="sim-cart-table">
+                  <thead>
+                    <tr>
+                      <th>المنتج</th>
+                      <th>الكمية</th>
+                      <th>التكلفة</th>
+                      <th>الصلاحية</th>
+                      <th style="text-align: center;">الحالة</th>
+                      <th style="text-align: center;">أولوية الخصم</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>حليب المراعي 1 لتر</strong></td>
+                      <td>18 لتر</td>
+                      <td>28.50 ج.م</td>
+                      <td><strong>2026-09-05</strong></td>
+                      <td style="text-align: center;"><span class="badge badge-warning">باقي 9 أيام</span></td>
+                      <td style="text-align: center;"><span class="badge badge-primary">تُباع أولاً</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>حليب المراعي 1 لتر</strong></td>
+                      <td>40 لتر</td>
+                      <td>29.00 ج.م</td>
+                      <td><strong>2026-11-20</strong></td>
+                      <td style="text-align: center;"><span class="badge badge-success">مستقرة</span></td>
+                      <td style="text-align: center;"><span style="font-size: 10px; color: var(--text-muted);">الدفعة التالية</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 4: SHIFT RECONCILIATION -->
+          <div id="tab-shift" class="shell-view">
+            <div class="grid-2">
+              <div class="glass-card" style="padding: 18px;">
+                <h4 style="font-size: 13.5px; font-weight: 900; color: var(--text-primary); margin-bottom: 12px;"><i class="fas fa-calculator text-indigo-500"></i> حسابات وردية الكاشير</h4>
+                
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 700;">
+                  <div style="display: flex; justify-content: space-between; padding: 6px 10px; background: var(--bg-card-muted); border-radius: 6px;">
+                    <span>رصيد الافتتاح (الفكة):</span>
+                    <span>500.00 ج.م</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; padding: 6px 10px; background: rgba(5,150,105,0.08); border-radius: 6px; color: var(--color-success);">
+                    <span>+ مبيعات الكاش:</span>
+                    <span>+ 6,240.00 ج.م</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; padding: 6px 10px; background: rgba(220,38,38,0.08); border-radius: 6px; color: var(--color-danger);">
+                    <span>− سحوبات ومصروفات:</span>
+                    <span>− 240.00 ج.م</span>
+                  </div>
+                  <div style="border-top: 1.5px dashed var(--border-card); padding-top: 8px; display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 900; color: var(--color-primary);">
+                    <span>المتوقع بالدرج:</span>
+                    <span>6,500.00 ج.م</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card" style="padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                <div>
+                  <h4 style="font-size: 13.5px; font-weight: 900; color: var(--text-primary); margin-bottom: 6px;"><i class="fas fa-hand-holding-dollar text-emerald-500"></i> العد الفعلي عند التسليم</h4>
+                  <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">السيستم يطابق فوراً ويكشف أي فارق:</p>
+
+                  <div style="background: rgba(5, 150, 105, 0.12); border: 1.5px solid #059669; border-radius: 10px; padding: 10px; text-align: center; font-weight: 900; color: #059669; font-size: 12px;">
+                    <i class="fas fa-circle-check"></i> الرصيد متطابق تماماً (صفر عجز / صفر زيادة) ✓
+                  </div>
+                </div>
+
+                <button class="btn-pill btn-pill-primary" style="width: 100%; font-size: 12px;">
+                  <i class="fas fa-lock"></i> إغلاق الوردية واعتماد التسليم
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 5: PROFIT REPORT -->
+          <div id="tab-profit" class="shell-view">
+            <div class="grid-3" style="margin-bottom: 14px;">
+              <div class="glass-card" style="padding: 14px; text-align: center;">
+                <div style="font-size: 10.5px; font-weight: 800; color: var(--text-muted);">إجمالي الإيرادات</div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--color-primary); margin-top: 4px;">84,250.00 <span style="font-size: 10px;">ج.م</span></div>
+              </div>
+              <div class="glass-card" style="padding: 14px; text-align: center;">
+                <div style="font-size: 10.5px; font-weight: 800; color: var(--text-muted);">تكلفة البضاعة (COGS)</div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--color-danger); margin-top: 4px;">67,400.00 <span style="font-size: 10px;">ج.م</span></div>
+              </div>
+              <div class="glass-card" style="padding: 14px; text-align: center; border: 1.5px solid var(--color-success);">
+                <div style="font-size: 10.5px; font-weight: 800; color: var(--color-success);">صافي الربح الحقيقي</div>
+                <div style="font-size: 22px; font-weight: 900; color: var(--color-success); margin-top: 4px;">16,850.00 <span style="font-size: 10px;">ج.م</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 6: THERMAL RECEIPT -->
+          <div id="tab-receipt" class="shell-view">
+            <div class="receipt-paper">
+              <div class="receipt-store-title">ماركت بابا عادل</div>
+              <div style="text-align: center; font-size: 9.5px; color: #64748b;">شارع الجيش • هاتف: 01012345678</div>
+              
+              <div class="receipt-dashed-line"></div>
+              
+              <div style="display: flex; justify-content: space-between; font-size: 9.5px; color: #475569;">
+                <span>فاتورة: <strong>#REC-04A1</strong></span>
+                <span>2026-08-27 18:30</span>
+              </div>
+              
+              <div class="receipt-dashed-line"></div>
+              
+              <table style="width: 100%; font-size: 10px;">
+                <thead>
+                  <tr style="border-bottom: 1px solid #e2e8f0; text-align: right; color: #64748b;">
+                    <th>الصنف</th>
+                    <th style="text-align: center;">ك</th>
+                    <th style="text-align: left;">إجمالي</th>
+                  </tr>
+                </thead>
+                <tbody style="font-weight: 700;">
+                  <tr>
+                    <td>جبنة دومتي 500ج</td>
+                    <td style="text-align: center;">2</td>
+                    <td style="text-align: left;">76.00</td>
+                  </tr>
+                  <tr>
+                    <td>أرز الضحى 1ك</td>
+                    <td style="text-align: center;">3</td>
+                    <td style="text-align: left;">103.50</td>
+                  </tr>
+                  <tr>
+                    <td>شاي العروسة 250ج</td>
+                    <td style="text-align: center;">1</td>
+                    <td style="text-align: left;">52.00</td>
+                  </tr>
+                </tbody>
+              </table>
+              
+              <div class="receipt-dashed-line"></div>
+              
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 900;">
+                <span>الإجمالي:</span>
+                <span>231.50 ج.م</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 10px; color: #64748b; margin-top: 2px;">
+                <span>المستلم كاش: 250 ج</span>
+                <span style="font-weight: 800; color: #059669;">الباقي: 18.50 ج</span>
+              </div>
+              
+              <div class="receipt-dashed-line"></div>
+              <div style="text-align: center; font-size: 9.5px; font-weight: 800; color: #64748b;">
+                شكراً لزيارتكم • نتمنى لكم يوماً سعيداً
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       3. PROBLEM VS. SOLUTION SECTION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="comparison-section" id="problem-solution">
+    <div class="container">
+      
+      <div class="section-head">
+        <div class="badge badge-warning"><i class="fas fa-balance-scale"></i> الفرق الحقيقي في إدارة محلك</div>
+        <h2>ليه السوبرماركت بتاعك محتاج نظام ذكي مش مجرد كاشير تقليدي؟</h2>
+        <p>المشاكل اليومية اللي بتخسّرك فلوس من غير ما تحس.. وإزاي سيستم Market-POS بيحلها لك بنقرة زرار.</p>
+      </div>
+
+      <div class="grid-2">
+        
+        <!-- Bad Old Way -->
+        <div class="comparison-card bad">
+          <div class="card-header-flag">
+            <div class="flag-icon"><i class="fas fa-times-circle"></i></div>
+            <div>
+              <h3 style="font-size: 16px; font-weight: 900; color: #dc2626;">قبل السيستم (وجع الدماغ والخسارة)</h3>
+              <p style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">الشغل اليدوي والأنظمة القديمة اللي بتعطل المحل</p>
+            </div>
+          </div>
+
+          <ul class="problem-list">
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-triangle-exclamation"></i></div>
+              <div class="item-text">
+                <h4>بضاعة بتنتهي صلاحيتها في المخزن والرفوف</h4>
+                <p>بتتفاجئ بعلب زبادي أو أجبان انتهت صلاحيتها ومركونة ورا، وخسائر بالآلاف تترمي في الزبالة كل شهر.</p>
+              </div>
+            </li>
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-triangle-exclamation"></i></div>
+              <div class="item-text">
+                <h4>عجز ولخبطة في الخزينة آخر كل وردية</h4>
+                <p>الكاشير يقفل وما تعرفش الفلوس ناقصة ليه.. هل مصروفات خرجت؟ هل غلط في باقي الزبون؟ تضييع وقت في الجدال.</p>
+              </div>
+            </li>
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-triangle-exclamation"></i></div>
+              <div class="item-text">
+                <h4>طوابير زباين متعطلة بسبب صنف مش متسجل</h4>
+                <p>زبون معاه صنف جديد الكاشير مش لاقيه، فيوقف الطابور ويسأل المحل كله.. أو زبون عايز يدفع بإنستاباي ومفيش إثبات.</p>
+              </div>
+            </li>
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-triangle-exclamation"></i></div>
+              <div class="item-text">
+                <h4>مش عارف مكسبك الحقيقي كام</h4>
+                <p>شايف فلوس داخلة وخارجة، بس التوريدات بأسعار مختلفة ومش قادر تحسب صافي أرباحك بعد خصم التكلفة الحقيقية.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Good Market-POS Way -->
+        <div class="comparison-card good">
+          <div class="card-header-flag">
+            <div class="flag-icon"><i class="fas fa-check-circle"></i></div>
+            <div>
+              <h3 style="font-size: 16px; font-weight: 900; color: #059669;">مع Market-POS (راحة البال والمكسب الصافي)</h3>
+              <p style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">نظام متطور بيراقب كل قرش وكل قطعة في محلك</p>
+            </div>
+          </div>
+
+          <ul class="solution-list">
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-check"></i></div>
+              <div class="item-text">
+                <h4>تتبع صلاحية ذكي بنظام FEFO وتنبيهات مسبقة</h4>
+                <p>السيستم بيخصم تلقائياً من الدفعة الأقرب انتهاءً، وبيديك تنبيه قبل الانتهاء بشهر وأسبوع عشان تعمل عليها عروض وتبيعها فوراً.</p>
+              </div>
+            </li>
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-check"></i></div>
+              <div class="item-text">
+                <h4>مطابقة فورية للخزينة وحساب الباقي بالمليم</h4>
+                <p>السيستم بيحسب: (افتتاح + مبيعات كاش + إضافات − سحوبات ومصاريف)، ويقارنها بعد الكاشير ويكشف أي فرق لحظياً.</p>
+              </div>
+            </li>
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-check"></i></div>
+              <div class="item-text">
+                <h4>أسرع كاشير + ميزة الصنف الطارئ + كل طرق الدفع</h4>
+                <p>مسح فوري بالباركود، كيبورد شورت كت، إضافة صنف طارئ بنقرة واحدة، ودعم كامل للمدفوعات: كاش، إنستاباي، وفودافون كاش.</p>
+              </div>
+            </li>
+            <li class="list-item">
+              <div class="item-icon"><i class="fas fa-check"></i></div>
+              <div class="item-text">
+                <h4>تقارير أرباح حقيقية بهامش الربح الفعلي</h4>
+                <p>البرنامج بيحسب مكسب كل صنف بمقارنة سعر البيع مع تكلفة شراء الدفعة الفعلية، فتعرف مكسبك اليومي والشهري بدقة تامة.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       4. CORE MODULES & FEATURES
+  ══════════════════════════════════════════════════════════ -->
+  <section class="features-section" id="features">
+    <div class="container">
+      
+      <div class="section-head">
+        <div class="badge badge-primary"><i class="fas fa-cubes"></i> إمكانيات النظام الفعلية</div>
+        <h2>كل الأدوات اللي محتاجها لتشغيل السوبرماركت باحترافية</h2>
+        <p>تم بناء كل ميزة داخل السيستم لحل مشكلة واقعية بتقابل الكاشير والمدير وصاحب العمل في السوق المصري.</p>
+      </div>
+
+      <div class="grid-3">
+        
+        <div class="glass-card feature-box">
+          <div class="feature-top">
+            <div class="feature-icon-bubble" style="background: rgba(79, 70, 229, 0.12); color: #4f46e5;">
+              <i class="fas fa-cash-register"></i>
+            </div>
+            <h3>نقطة بيع سريعة (POS Express)</h3>
+            <p>شاشة كاشير مصممة لتحمل ضغط الطوابير والبيع السريع. تدعم قارئ الباركود، البحث الفوري بالاسم بدون تحميل، واختصارات لوحة المفاتيح (F2, F4, F12).</p>
+          </div>
+          <div class="feature-tags">
+            <span class="feature-tag">بحث لحظي</span>
+            <span class="feature-tag">اختصارات F-Keys</span>
+            <span class="feature-tag">شاشات اللمس</span>
+          </div>
+        </div>
+
+        <div class="glass-card feature-box">
+          <div class="feature-top">
+            <div class="feature-icon-bubble" style="background: rgba(5, 150, 105, 0.12); color: #059669;">
+              <i class="fas fa-warehouse"></i>
+            </div>
+            <h3>إدارة الصلاحيات والمخزون (FEFO)</h3>
+            <p>سياسة (First-Expired, First-Out). حتى لو عندك نفس المنتج اشتريته في مواعيد مختلفة بأسعار وتواريخ مختلفة، يخصم تلقائياً من الدفعة الأقرب انتهاءً.</p>
+          </div>
+          <div class="feature-tags">
+            <span class="feature-tag">دفعات Batches</span>
+            <span class="feature-tag">حماية التوالف</span>
+            <span class="feature-tag">تعدد أسعار الشراء</span>
+          </div>
+        </div>
+
+        <div class="glass-card feature-box">
+          <div class="feature-top">
+            <div class="feature-icon-bubble" style="background: rgba(217, 119, 6, 0.12); color: #d97706;">
+              <i class="fas fa-user-clock"></i>
+            </div>
+            <h3>إدارة الورديات وإقفال الخزينة</h3>
+            <p>الكاشير يفتح ورديته برصيد فكة، يسجل المصروفات النقدية اللحظية، وعند الإغلاق يقارن البرنامج الرصيد المتوقع بالمعدود ويُظهر الفارق فوراً.</p>
+          </div>
+          <div class="feature-tags">
+            <span class="feature-tag">مطابقة الدرج</span>
+            <span class="feature-tag">تسجيل المصروفات</span>
+            <span class="feature-tag">تتبع الكاشير</span>
+          </div>
+        </div>
+
+        <div class="glass-card feature-box">
+          <div class="feature-top">
+            <div class="feature-icon-bubble" style="background: rgba(239, 68, 68, 0.12); color: #dc2626;">
+              <i class="fas fa-plus-circle"></i>
+            </div>
+            <h3>الأصناف الطارئة (One-Time Items)</h3>
+            <p>صنف جديد جالك لسه مش متسجل والزبون مستعجل؟ الكاشير يقدر يضيفه كصنف طارئ بالسعر والاسم ويبيعه ويطبع فاتورته بدون ما يلخبط جرد المخزن.</p>
+          </div>
+          <div class="feature-tags">
+            <span class="feature-tag">بيع مرن وسريع</span>
+            <span class="feature-tag">بدون تعطيل الطابور</span>
+          </div>
+        </div>
+
+        <div class="glass-card feature-box">
+          <div class="feature-top">
+            <div class="feature-icon-bubble" style="background: rgba(124, 58, 237, 0.12); color: #7c3aed;">
+              <i class="fas fa-wallet"></i>
+            </div>
+            <h3>دعم الدفع الإلكتروني والمحافظ</h3>
+            <p>دعم كامل للدفع النقدي مع حساب الباقي التلقائي، إنستاباي (InstaPay)، فودافون كاش والمحافظ الإلكترونية، والبطاقات البنكية.</p>
+          </div>
+          <div class="feature-tags">
+            <span class="feature-tag">InstaPay</span>
+            <span class="feature-tag">Vodafone Cash</span>
+            <span class="feature-tag">حساب الباقي التلقائي</span>
+          </div>
+        </div>
+
+        <div class="glass-card feature-box">
+          <div class="feature-top">
+            <div class="feature-icon-bubble" style="background: rgba(6, 182, 212, 0.12); color: #0891b2;">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>تقارير الأرباح وصافي الهامش</h3>
+            <p>يحسب تكلفة البضاعة المباعة (COGS) بناءً على سعر تكلفة كل دفعة بيعت، ويخرج لك صافي الربح الفعلي لكل صنف ولكل فترة زمنية.</p>
+          </div>
+          <div class="feature-tags">
+            <span class="feature-tag">صافي الربح الفعلي</span>
+            <span class="feature-tag">الأعلى مبيعاً</span>
+            <span class="feature-tag">تقييم المخزون</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       5. LIVE INTERACTIVE SIMULATOR
+  ══════════════════════════════════════════════════════════ -->
+  <section class="simulator-section" id="interactive-demo">
+    <div class="container">
+      
+      <div class="section-head">
+        <div class="badge badge-success"><i class="fas fa-play"></i> تجربة عملية حية</div>
+        <h2>جرّب محاكي الكاشير التفاعلي بنفسك دلوقتي</h2>
+        <p>اضغط على أي منتج لإضافته للسلة، شوف حساب الباقي التلقائي، وجرّب إتمام الفاتورة بنفسك وكأنك واقف على الكاشير!</p>
+      </div>
+
+      <div class="glass-card" style="padding: 16px; box-shadow: var(--shadow-xl);">
+        
+        <div class="pos-sim-grid">
+          
+          <!-- Product Catalog & Cart -->
+          <div>
+            
+            <!-- Category Pills -->
+            <div style="display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch;">
+              <button class="btn-pill btn-pill-primary" style="padding: 5px 12px; font-size: 11px;" onclick="filterSimCategory('all', this)">كل الأصناف</button>
+              <button class="btn-pill btn-pill-outline" style="padding: 5px 12px; font-size: 11px;" onclick="filterSimCategory('dairy', this)">ألبان وأجبان</button>
+              <button class="btn-pill btn-pill-outline" style="padding: 5px 12px; font-size: 11px;" onclick="filterSimCategory('grocery', this)">بقالة وسلع</button>
+              <button class="btn-pill btn-pill-outline" style="padding: 5px 12px; font-size: 11px;" onclick="filterSimCategory('drinks', this)">مشروبات وشاي</button>
+            </div>
+
+            <!-- Product Clickable Tiles -->
+            <div class="sim-products-grid" id="sim-products-list">
+              <!-- JS rendered -->
+            </div>
+
+            <!-- Cart Table -->
+            <div style="margin-top: 16px; border: 1px solid var(--border-card); border-radius: 14px; overflow: hidden; background: var(--bg-card);">
+              <div style="padding: 8px 12px; background: var(--bg-card-muted); display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 800; font-size: 11.5px; color: var(--text-primary);"><i class="fas fa-shopping-cart ml-1 text-indigo-500"></i> سلة المشتريات التجريبية</span>
+                <button onclick="clearSimCart()" style="background: none; border: none; color: #ef4444; font-size: 11px; font-weight: 700; cursor: pointer;"><i class="fas fa-trash"></i> تفريغ</button>
+              </div>
+              <div class="table-responsive" style="max-height: 180px;">
+                <table class="sim-cart-table">
+                  <thead>
+                    <tr>
+                      <th>الصنف</th>
+                      <th style="text-align: center;">الكمية</th>
+                      <th style="text-align: left;">السعر</th>
+                      <th style="text-align: left;">الإجمالي</th>
+                      <th style="text-align: center;">حذف</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sim-cart-tbody">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Checkout Controls -->
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            
+            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #fff; padding: 16px; border-radius: 16px;">
+              <div style="font-size: 11px; font-weight: 700; color: #a5b4fc; display: flex; justify-content: space-between;">
+                <span>الإجمالي المطلوب</span>
+                <span id="sim-items-count" style="background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 8px; font-size: 10px;">0 قطع</span>
+              </div>
+              <div style="font-size: 30px; font-weight: 900; color: #ffffff; margin-top: 2px;" id="sim-total-display">0.00 <span style="font-size: 12px; color: #818cf8;">ج.م</span></div>
+            </div>
+
+            <div class="glass-card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+              <div>
+                <label style="font-size: 11px; font-weight: 800; color: var(--text-secondary); margin-bottom: 4px; display: block;">المبلغ المستلم كاش من الزبون:</label>
+                <div style="display: flex; gap: 6px;">
+                  <input type="number" id="sim-received-input" placeholder="0.00" oninput="calcSimChange()" style="flex: 1; padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--border-input); font-weight: 900; font-size: 14px; text-align: center; background: var(--bg-card); color: var(--text-primary); outline: none;">
+                  <button onclick="fillSimExact()" class="btn-pill btn-pill-outline" style="padding: 6px 10px; font-size: 10.5px;">المضبوط</button>
+                </div>
+              </div>
+
+              <div id="sim-change-box" style="background: rgba(5,150,105,0.1); border: 1px solid rgba(5,150,105,0.25); border-radius: 10px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--color-success);">الباقي للعميل:</span>
+                <span id="sim-change-display" style="font-size: 14px; font-weight: 900; color: var(--color-success);">0.00 ج.م</span>
+              </div>
+
+              <button class="btn-pill btn-pill-success" onclick="simCompleteSale()" style="width: 100%; padding: 11px; font-size: 13px;">
+                <i class="fas fa-receipt"></i> تجربة إتمام الفاتورة
+              </button>
+
+              <div id="sim-alert-msg" style="display: none; padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; text-align: center;"></div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       6. WORKFLOW JOURNEY
+  ══════════════════════════════════════════════════════════ -->
+  <section style="padding: 60px 0; background: var(--bg-card-muted);">
+    <div class="container">
+      
+      <div class="section-head">
+        <div class="badge badge-primary"><i class="fas fa-route"></i> دورة العمل اليومية</div>
+        <h2>إزاي المحل بيمشي بسلاسة مع سيستم Market-POS؟</h2>
+        <p>خطوات واضحة وسريعة من أول ما الكاشير يستلم الوردية الصبح لحد ما المدير يراجع الأرباح بالليل.</p>
+      </div>
+
+      <div class="workflow-steps-wrapper">
+        
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h4>فتح الوردية</h4>
+          <p>الكاشير يسجل رصيد الفكة الافتتاحي في الدرج ويبدأ البيع فوراً.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h4>مسح الفواتير</h4>
+          <p>مسح الباركود، حساب الباقي للزبون، وطباعة الإيصال الحراري في ثوانٍ.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h4>خصم FEFO التلقائي</h4>
+          <p>السيستم يخصم المخزون من أقرب دفعة منتهية الصلاحية ويسجل الحركة.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <h4>إقفال ومطابقة الدرج</h4>
+          <p>عد الفلوس ومقارنتها بالرصيد المتوقع وإثبات أي عجز أو فائض بالدليل.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">5</div>
+          <h4>تقارير الأرباح للمدير</h4>
+          <p>المدير يفتح لوحة التحكم ويشوف صافي المكسب الحقيقي لكل صنف وفئة.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       7. USER ROLES & PERMISSIONS
+  ══════════════════════════════════════════════════════════ -->
+  <section style="padding: 60px 0;" id="roles">
+    <div class="container">
+      
+      <div class="section-head">
+        <div class="badge badge-primary"><i class="fas fa-shield-halved"></i> الأمان وتوزيع المهام</div>
+        <h2>صلاحيات واضحة ومحكمة لحماية بياناتك وأرباحك</h2>
+        <p>كل موظف يشوف ويستخدم الجزء المسموح له فقط.. سرية تامة لأسعار الشراء وهوامش الأرباح.</p>
+      </div>
+
+      <div class="grid-2">
+        
+        <!-- Cashier -->
+        <div class="glass-card role-card">
+          <div>
+            <div class="role-header">
+              <div class="role-avatar" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                <i class="fas fa-cash-register"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 16px; font-weight: 900; color: var(--text-primary);">دور الكاشير (Cashier)</h3>
+                <span class="badge badge-success">شاشة بيع سريعة ومحمية</span>
+              </div>
+            </div>
+
+            <ul class="role-perks">
+              <li><i class="fas fa-check-circle"></i> البيع السريع بالباركود والبحث بالاسم واللمس</li>
+              <li><i class="fas fa-check-circle"></i> فتح وإغلاق ورديته الخاصة ومطابقة الخزينة</li>
+              <li><i class="fas fa-check-circle"></i> تسجيل المصروفات والسحوبات النقدية اللحظية من الدرج</li>
+              <li><i class="fas fa-check-circle"></i> طباعة الفواتير الحرارية للزبائن</li>
+              <li><i class="fas fa-lock" style="color: var(--color-danger);"></i> <span style="color: var(--color-danger);">محظور:</span> لا يمكنه رؤية أسعار الشراء، تكلفة البضاعة، أو تقارير الأرباح</li>
+            </ul>
+          </div>
+
+          <div style="margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border-light); font-size: 11.5px; color: var(--text-muted); font-weight: 700;">
+            <i class="fas fa-shield text-emerald-600"></i> واجهة مبسطة تمنع التشتت وتركز على سرعة خدمة العميل
+          </div>
+        </div>
+
+        <!-- Admin -->
+        <div class="glass-card role-card" style="border: 2px solid rgba(79, 70, 229, 0.35);">
+          <div>
+            <div class="role-header">
+              <div class="role-avatar" style="background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);">
+                <i class="fas fa-user-tie"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 16px; font-weight: 900; color: var(--text-primary);">دور المدير (Admin)</h3>
+                <span class="badge badge-primary">تحكم كامل ومراقبة شاملة</span>
+              </div>
+            </div>
+
+            <ul class="role-perks">
+              <li><i class="fas fa-check-circle"></i> متابعة مبيعات كل الورديات والكاشيرات لحظة بلحظة</li>
+              <li><i class="fas fa-check-circle"></i> إدارة المنتجات، الفئات، ودفعات الصلاحية (Batches)</li>
+              <li><i class="fas fa-check-circle"></i> تقارير الأرباح التفصيلية وهوامش الربح لكل صنف</li>
+              <li><i class="fas fa-check-circle"></i> سجل حركات المخزون الشامل (Stock Movements Audit)</li>
+              <li><i class="fas fa-check-circle"></i> إدارة المستخدمين وتخصيص إعدادات المتجر والفاتورة</li>
+            </ul>
+          </div>
+
+          <div style="margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border-light); font-size: 11.5px; color: var(--color-primary); font-weight: 800;">
+            <i class="fas fa-crown"></i> رؤية شاملة وتحكم بالقرش في كل تفاصيل ونشاط الماركت
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       8. FAQ ACCORDION SECTION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      
+      <div class="section-head">
+        <div class="badge badge-warning"><i class="fas fa-circle-question"></i> استفسارات التجار</div>
+        <h2>الأسئلة الأكثر شيوعاً حول النظام</h2>
+        <p>إجابات مباشرة وبسيطة عن كل اللي بيدور في بالك قبل ما تبدأ تشغل السيستم في محلك.</p>
+      </div>
+
+      <div class="faq-accordion">
+        
+        <div class="faq-item active">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>هل السيستم بيحتاج إنترنت دائم عشان يشتغل؟</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            تقدر تشغله محلياً على جهاز الكاشير في المحل بدون أي اعتماد على النت، أو تشغله سحابياً لو عايز تتابع فروعك ومبيعاتك وأنت برة المحل من موبايلك في أي وقت.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>إزاي السيستم بيتعامل لو اشتريت نفس المنتج بأسعار وتواريخ مختلفة؟</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            ده من أهم مميزات نظام الدفعات (Batches). البرنامج بيسجل كل كمية دخلت بسعر تكلفتها وتاريخ صلاحيتها، ولما تبيع بيخصم من الدفعة الأقدم بالأول ويحسب ربحك بناءً على سعر الشراء الحقيقي للدفعة دي.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>هل الكاشير يقدر يشوف أسعار الشراء أو مكسب المحل؟</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            لا تماماً. شاشة الكاشير مخصصة فقط للبيع ومسح الباركود وحساب الباقي للزبون، ولا يظهر له إطلاقاً سعر التكلفة أو نسبة الربح أو تقارير الأرباح المحجوبة لحساب المدير فقط.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>إيه اللي بيحصل لو جالي صنف جديد في المحل ومش متسجل على السيستم؟</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            الكاشير بيضغط على زر "صنف طارئ (One-Time Item)"، ويكتب اسم الصنف وسعره ويبيعه فوراً ويطبع الفاتورة للزبون، من غير ما يوقف الطابور ومن غير ما يحصل لخبطة في جرد المخزن.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>هل البرنامج متوافق مع طابعات الفواتير وقارئ الباركود العادي؟</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            نعم، البرنامج متوافق 100% مع جميع طابعات الإيصالات الحرارية مقاس 80mm و 58mm، وجميع قارئات الباركود USB واللاسلكية، والشاشات التي تعمل باللمس.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       9. CALL TO ACTION BANNER
+  ══════════════════════════════════════════════════════════ -->
+  <section class="cta-banner-section">
+    <div class="container">
+      
+      <div class="cta-box">
+        <div class="glow-bg"></div>
+        <h2>جاهز تطور سوبرماركتك وتوقف هدر البضاعة؟</h2>
+        <p>
+          انقل شغلك لمستوى جديد من الاحترافية والسرعة. راحة بال في كل وردية، مراقبة دقيقة للأرباح بالمليم، وحماية كاملة من تلف البضائع وتجاوز الصلاحيات.
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1;">
+          <a href="#interactive-demo" class="btn-pill btn-pill-success" style="font-size: 14px; padding: 12px 26px;">
+            <i class="fas fa-play"></i>
+            <span>جرّب محاكي الكاشير الآن</span>
+          </a>
+          <a href="#overview" class="btn-pill btn-pill-outline" style="font-size: 14px; padding: 12px 22px; background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2);">
+            <i class="fas fa-desktop"></i>
+            <span>الرجوع لشاشات النظام</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       10. FOOTER
+  ══════════════════════════════════════════════════════════ -->
+  <footer class="showcase-footer">
+    <div class="container">
+      <div class="footer-content">
+        
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="brand-icon-box" style="width: 30px; height: 30px; font-size: 13px;">
+            <i class="fas fa-store"></i>
+          </div>
+          <div>
+            <strong style="color: var(--text-primary); font-size: 13px;">نظام إدارة السوبرماركت ونقاط البيع (Market-POS)</strong>
+            <div style="font-size: 10.5px; color: var(--text-muted);">حلول رقمية ذكية للتجارة ونقاط البيع</div>
+          </div>
+        </div>
+
+        <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">
+          جميع الحقوق محفوظة &copy; 2026 • تصميم وتطوير مخصص للشركات والمتاجر
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════════
+       11. PURE JAVASCRIPT INTERACTIONS
+  ══════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── Dark / Light Theme Toggle ── */
+    function initTheme() {
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').className = 'fas fa-sun';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').className = 'fas fa-moon';
+      }
+    }
+    
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.theme = isDark ? 'dark' : 'light';
+      document.getElementById('theme-icon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    initTheme();
+
+    /* ── Mobile Drawer Toggle ── */
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-drawer');
+      const overlay = document.getElementById('drawer-overlay');
+      const isOpen = drawer.classList.toggle('open');
+      overlay.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
+
+    /* ── Mock Shell Tab Switching ── */
+    function switchMockTab(tabId, btn) {
+      document.querySelectorAll('.shell-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.shell-view').forEach(view => view.classList.remove('active'));
+      
+      const targetView = document.getElementById(tabId);
+      if (targetView) {
+        targetView.classList.add('active');
+      }
+      if (btn) {
+        btn.classList.add('active');
+      }
+    }
+
+    /* ── FAQ Accordion Toggle ── */
+    function toggleFaq(element) {
+      const item = element.parentElement;
+      const isActive = item.classList.contains('active');
+      
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+      
+      if (!isActive) {
+        item.classList.add('active');
+      }
+    }
+
+    /* ── Live POS Simulator Logic ── */
+    const sampleProducts = [
+      { id: 1, name: 'لبن جهينة 1 لتر', price: 42.00, stock: 24, cat: 'dairy' },
+      { id: 2, name: 'جبنة دومتي 500ج', price: 38.00, stock: 15, cat: 'dairy' },
+      { id: 3, name: 'زبادي المراعي 105ج', price: 8.50, stock: 30, cat: 'dairy' },
+      { id: 4, name: 'أرز الضحى 1 كجم', price: 34.50, stock: 50, cat: 'grocery' },
+      { id: 5, name: 'زيت عباد الشمس 800مل', price: 70.00, stock: 18, cat: 'grocery' },
+      { id: 6, name: 'مكرونة الملكة 400ج', price: 13.00, stock: 40, cat: 'grocery' },
+      { id: 7, name: 'شاي العروسة 250ج', price: 52.00, stock: 12, cat: 'drinks' },
+      { id: 8, name: 'عصير بيتي برتقال 1ل', price: 25.00, stock: 20, cat: 'drinks' },
+      { id: 9, name: 'بيبسي كانز 330مل', price: 12.00, stock: 35, cat: 'drinks' }
+    ];
+
+    let simCart = [
+      { id: 1, name: 'لبن جهينة 1 لتر', price: 42.00, qty: 1 },
+      { id: 4, name: 'أرز الضحى 1 كجم', price: 34.50, qty: 2 }
+    ];
+
+    function renderSimProducts(category = 'all') {
+      const listEl = document.getElementById('sim-products-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      
+      const filtered = category === 'all' ? sampleProducts : sampleProducts.filter(p => p.cat === category);
+      
+      filtered.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'sim-product-card';
+        card.onclick = () => addSimItem(p);
+        card.innerHTML = `
+          <div class="sim-prod-name">${p.name}</div>
+          <div class="sim-prod-price">${p.price.toFixed(2)} ج.م</div>
+          <div class="sim-prod-stock">المتاح: ${p.stock} قطعة</div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function filterSimCategory(cat, btn) {
+      document.querySelectorAll('#interactive-demo .btn-pill').forEach(b => {
+        b.className = 'btn-pill btn-pill-outline';
+        b.style.padding = '5px 12px';
+        b.style.fontSize = '11px';
+      });
+      if (btn) {
+        btn.className = 'btn-pill btn-pill-primary';
+        btn.style.padding = '5px 12px';
+        btn.style.fontSize = '11px';
+      }
+      renderSimProducts(cat);
+    }
+
+    function addSimItem(product) {
+      const existing = simCart.find(item => item.id === product.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        simCart.push({ id: product.id, name: product.name, price: product.price, qty: 1 });
+      }
+      updateSimCartUI();
+    }
+
+    function updateSimQty(id, delta) {
+      const item = simCart.find(i => i.id === id);
+      if (item) {
+        item.qty += delta;
+        if (item.qty <= 0) {
+          simCart = simCart.filter(i => i.id !== id);
+        }
+      }
+      updateSimCartUI();
+    }
+
+    function removeSimItem(id) {
+      simCart = simCart.filter(i => i.id !== id);
+      updateSimCartUI();
+    }
+
+    function clearSimCart() {
+      simCart = [];
+      updateSimCartUI();
+    }
+
+    function getSimTotal() {
+      return simCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    }
+
+    function getSimCount() {
+      return simCart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function updateSimCartUI() {
+      const tbody = document.getElementById('sim-cart-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      
+      if (simCart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 16px; font-size: 11px;">السلة فارغة، اضغط على المنتجات في الأعلى لإضافتها</td></tr>`;
+      } else {
+        simCart.forEach(item => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td><strong>${item.name}</strong></td>
+            <td style="text-align: center; white-space: nowrap;">
+              <button onclick="updateSimQty(${item.id}, -1)" style="border: 1px solid var(--border-card); background: var(--bg-card-muted); width: 20px; height: 20px; border-radius: 5px; cursor: pointer; font-weight: 800; font-size: 11px;">−</button>
+              <span style="display: inline-block; width: 20px; font-weight: 900; font-size: 11.5px;">${item.qty}</span>
+              <button onclick="updateSimQty(${item.id}, 1)" style="border: 1px solid var(--border-card); background: var(--bg-card-muted); width: 20px; height: 20px; border-radius: 5px; cursor: pointer; font-weight: 800; font-size: 11px;">+</button>
+            </td>
+            <td style="text-align: left; color: var(--text-muted); font-size: 11px;">${item.price.toFixed(2)}</td>
+            <td style="text-align: left; font-weight: 900; color: var(--color-primary); font-size: 11.5px;">${(item.price * item.qty).toFixed(2)}</td>
+            <td style="text-align: center;"><i class="fas fa-trash-can" onclick="removeSimItem(${item.id})" style="color: #ef4444; cursor: pointer; font-size: 11px;"></i></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      const total = getSimTotal();
+      const totalDisplay = document.getElementById('sim-total-display');
+      const itemsCount = document.getElementById('sim-items-count');
+      if (totalDisplay) totalDisplay.innerHTML = `${total.toFixed(2)} <span style="font-size: 12px; color: #818cf8;">ج.م</span>`;
+      if (itemsCount) itemsCount.innerText = `${getSimCount()} قطع`;
+      calcSimChange();
+    }
+
+    function fillSimExact() {
+      const total = getSimTotal();
+      const input = document.getElementById('sim-received-input');
+      if (input) {
+        input.value = total > 0 ? total.toFixed(2) : '';
+      }
+      calcSimChange();
+    }
+
+    function calcSimChange() {
+      const total = getSimTotal();
+      const inputEl = document.getElementById('sim-received-input');
+      const inputVal = parseFloat(inputEl ? inputEl.value : 0) || 0;
+      const changeDisplay = document.getElementById('sim-change-display');
+      const changeBox = document.getElementById('sim-change-box');
+      if (!changeDisplay || !changeBox) return;
+      
+      if (inputVal >= total && total > 0) {
+        const change = inputVal - total;
+        changeDisplay.innerText = `${change.toFixed(2)} ج.م`;
+        changeBox.style.background = 'rgba(5,150,105,0.12)';
+        changeBox.style.borderColor = 'rgba(5,150,105,0.3)';
+        changeDisplay.style.color = 'var(--color-success)';
+      } else if (inputVal > 0 && inputVal < total) {
+        const diff = total - inputVal;
+        changeDisplay.innerText = `ناقص ${diff.toFixed(2)} ج.م`;
+        changeBox.style.background = 'rgba(220,38,38,0.12)';
+        changeBox.style.borderColor = 'rgba(220,38,38,0.3)';
+        changeDisplay.style.color = '#dc2626';
+      } else {
+        changeDisplay.innerText = `0.00 ج.م`;
+        changeDisplay.style.color = 'var(--color-success)';
+        changeBox.style.background = 'rgba(5,150,105,0.1)';
+        changeBox.style.borderColor = 'rgba(5,150,105,0.25)';
+      }
+    }
+
+    function simCompleteSale() {
+      const total = getSimTotal();
+      const alertEl = document.getElementById('sim-alert-msg');
+      if (!alertEl) return;
+      
+      if (total <= 0) {
+        alertEl.style.display = 'block';
+        alertEl.style.background = 'rgba(220,38,38,0.15)';
+        alertEl.style.color = '#dc2626';
+        alertEl.innerHTML = '<i class="fas fa-circle-exclamation"></i> يرجى إضافة أصناف إلى السلة أولاً!';
+        setTimeout(() => alertEl.style.display = 'none', 2500);
+        return;
+      }
+
+      alertEl.style.display = 'block';
+      alertEl.style.background = 'rgba(5,150,105,0.15)';
+      alertEl.style.color = '#059669';
+      alertEl.innerHTML = `✓ تم تسجيل الفاتورة بمبلغ <strong>${total.toFixed(2)} ج.م</strong> وخُصمت بنظام FEFO!`;
+      
+      setTimeout(() => {
+        alertEl.style.display = 'none';
+        clearSimCart();
+      }, 3000);
+    }
+
+    // Initialize Simulator on load
+    renderSimProducts('all');
+    updateSimCartUI();
+  </script>
+
+</body>
+</html>
