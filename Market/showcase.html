@@ -12,6 +12,15 @@
   
   <!-- Font Awesome 6.5.1 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    // Initialize theme immediately to prevent flashing; default is light mode
+    if (localStorage.theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
   
   <!-- Master Design System & Unified Responsive Styling -->
   <style>
@@ -2303,19 +2312,25 @@
   <script>
     /* ── Dark / Light Theme Toggle ── */
     function initTheme() {
-      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      const isDark = localStorage.theme === 'dark';
+      if (isDark) {
         document.documentElement.classList.add('dark');
-        document.getElementById('theme-icon').className = 'fas fa-sun';
       } else {
         document.documentElement.classList.remove('dark');
-        document.getElementById('theme-icon').className = 'fas fa-moon';
+      }
+      const themeIcon = document.getElementById('theme-icon');
+      if (themeIcon) {
+        themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
       }
     }
     
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.theme = isDark ? 'dark' : 'light';
-      document.getElementById('theme-icon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+      const themeIcon = document.getElementById('theme-icon');
+      if (themeIcon) {
+        themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+      }
     }
     initTheme();
 
